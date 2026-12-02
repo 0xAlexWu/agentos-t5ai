@@ -1,0 +1,6 @@
+{
+  "name": "agentos-art-tools",
+  "private": true,
+  "version": "0.1.0",
+  "dependencies": { "@resvg/resvg-js": "2.6.2" }
+}

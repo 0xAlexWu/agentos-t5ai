@@ -1,0 +1,6 @@
+set(APP_PATH ${CMAKE_CURRENT_LIST_DIR})
+file(GLOB APP_SRC CONFIGURE_DEPENDS ${APP_PATH}/src/*.c)
+add_library(${EXAMPLE_LIB})
+target_sources(${EXAMPLE_LIB} PRIVATE ${APP_SRC})
+target_include_directories(${EXAMPLE_LIB} PRIVATE ${APP_PATH}/include)
+target_compile_options(${EXAMPLE_LIB} PRIVATE -Wall -Wextra)

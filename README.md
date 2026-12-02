@@ -1,0 +1,85 @@
+# AgentOS for Tuya T5AI
+
+INJ Pass 风格的嵌入式桌面原型，目标硬件为 **T5-BOARD_V102 + T5-BOARD-35565LCD**：ILI9488 显示、GT1151 触摸、320 × 480 竖屏。
+
+包含黑底玻璃风格开机、两页三行两列桌面、左右滑动、长按排序、跨页拖动、背景选择，以及 12 个离线功能演示页。
+
+**当前状态：原生 LVGL 本机编译和触摸模拟测试通过；T5AI 交叉编译和实机烧录尚未完成。** 原电脑空间不足，未生成可交付固件，也未改动开发板原程序。钱包、交易、AI、云盘等目前使用演示内容，尚未连接真实服务。
+
+![Native LVGL home screen](firmware/validation/home.png)
+
+## 换电脑继续编译
+
+推荐 Ubuntu 22.04/24.04，或 macOS；Windows 可在 WSL2 下编译，实际烧录使用 Windows 官方串口工具。建议准备至少 **10 GB 可用空间**。仓库与 SDK 所在路径应只含英文字母、数字、下划线或连字符，不要使用中文和空格。
+
+```bash
+git clone https://github.com/0xAlexWu/agentos-t5ai.git
+cd agentos-t5ai
+bash firmware/tools/setup-sdk.sh
+bash firmware/tools/build.sh
+```
+
+初始化脚本下载固定提交的官方 SDK、T5AI 平台和浅克隆子模块，默认放在 `.deps/TuyaOpen/`，并运行官方环境初始化。构建脚本下载并校验 ARM 工具链，按 V102 + 35565LCD 配置编译。首次运行需要联网。
+
+如 SDK 要放在外置盘，请在两次命令前使用同一个环境变量：
+
+```bash
+export AGENTOS_TUYA_SDK=/path/without-spaces/TuyaOpen
+bash firmware/tools/setup-sdk.sh
+bash firmware/tools/build.sh
+```
+
+成功的输出会复制到 `firmware/agentos/dist/`。脚本仅编译，**不会自动烧录或擦除开发板**。初始化和交叉编译脚本已通过语法检查；完整换机流程仍需在有足够磁盘空间的电脑上验证。
+
+如果初始化下载中断，可重跑初始化脚本。若缺少系统编译工具，按 [TuyaOpen 官方环境文档](https://docs.tuyaopen.ai/zh/docs/quick-start/enviroment-setup) 安装后重试。Windows 原生 PowerShell 的构建流程请使用官方 SDK 工具，仓库脚本使用 Bash。
+
+## 本地网页预览
+
+不需安装 Node.js 依赖：
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1 --directory ag-os-preview
+```
+
+打开 http://127.0.0.1:8765/ 。支持左右拖动翻页、长按图标移动、设置背景；顺序和背景保存于浏览器本地。这是交互设计预览，不是芯片模拟器。
+
+## 验证原生界面
+
+纯状态逻辑测试：
+
+```bash
+cc -std=c11 -Wall -Wextra -Werror -Ifirmware/agentos/include firmware/agentos/src/agentos_model.c firmware/tests/test_model.c -o /tmp/agentos-model-test
+/tmp/agentos-model-test
+```
+
+初始化 SDK 后，可用其 CMake/Ninja 构建真实 LVGL 的无窗口渲染测试，无需开发板或 SDL：
+
+```bash
+export PATH="$PWD/.deps/TuyaOpen/.venv/bin:$PATH"
+cmake -S firmware/tests -B artifacts/host-build -G Ninja -DTUYA_SDK="$PWD/.deps/TuyaOpen"
+cmake --build artifacts/host-build
+mkdir -p artifacts/frames
+AGENTOS_FRAME_DIR="$PWD/artifacts/frames" artifacts/host-build/agentos_host_check
+```
+
+测试使用真实 LVGL 软件渲染和模拟触摸，包含长按、排序、跨页拖动；板级、线程和 KV 接口在此测试中使用桩，不代表实机验证。已检查的原生截图位于 `firmware/validation/`。
+
+## 文件结构
+
+- `firmware/agentos/`：原生 C/LVGL 源码、编译配置、已生成图像资源。
+- `firmware/tools/`：SDK 初始化、工具链校验、构建和资源生成工具。
+- `firmware/tests/`：状态逻辑和原生 LVGL 渲染/触摸测试。
+- `firmware/validation/`：原生界面截图。
+- `ag-os-preview/`：浏览器交互预览和品牌资源。
+
+SDK、依赖缓存、虚拟环境、原始前后端 ZIP 和编译中间文件不在仓库里。已有 C 图像资源可直接参与编译，无需重新运行图标生成工具。
+
+## SDK 固定版本
+
+| Dependency | Commit |
+| --- | --- |
+| TuyaOpen | `5bd385f2172c0df8d11ed509beb97e7735fe44c7` |
+| T5AI platform | `5d1ec7d11659e59b7d90e2d041bfdccd628b9d4e` |
+| TuyaOpen Core | `2948cf1c4d84c79dc676e4252526603932e0d75e` |
+
+INJ Pass 品牌资源来自用户提供的项目；SDK 及其依赖保留各自原有许可证。本仓库未额外授予品牌资产的使用许可。

@@ -1,0 +1,14 @@
+tuya-sdk
+firmware/agentos/.build/
+firmware/agentos/dist/
+firmware/generated/
+.DS_Store
+.deps/
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+artifacts/

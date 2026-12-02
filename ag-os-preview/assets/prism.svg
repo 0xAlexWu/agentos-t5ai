@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+<defs>
+<linearGradient id="face" x1="64" y1="47" x2="196" y2="209" gradientUnits="userSpaceOnUse"><stop stop-color="#e5f0ff" stop-opacity=".23"/><stop offset=".32" stop-color="#6b75ad" stop-opacity=".04"/><stop offset=".8" stop-color="#ae99e2" stop-opacity=".13"/><stop offset="1" stop-color="#e9e7ff" stop-opacity=".35"/></linearGradient>
+<linearGradient id="rim" x1="80" y1="35" x2="190" y2="217" gradientUnits="userSpaceOnUse"><stop stop-color="#f6fbff" stop-opacity=".86"/><stop offset=".36" stop-color="#8ba9eb" stop-opacity=".18"/><stop offset=".72" stop-color="#c1a5f4" stop-opacity=".28"/><stop offset="1" stop-color="#e9fcff" stop-opacity=".8"/></linearGradient>
+<linearGradient id="edge" x1="200" y1="85" x2="80" y2="220" gradientUnits="userSpaceOnUse"><stop stop-color="#aaaaff" stop-opacity=".06"/><stop offset=".5" stop-color="#f2f5ff" stop-opacity=".29"/><stop offset=".7" stop-color="#7872ee" stop-opacity=".08"/><stop offset="1" stop-color="#bcd8ff" stop-opacity=".48"/></linearGradient>
+</defs>
+<path d="M118 30q5-8 10 0l95 169q6 11-7 11H25q-12 0-6-11Z" fill="url(#edge)" stroke="url(#rim)" stroke-width="1.2"/>
+<path d="M113 26q5-8 10 0l94 168q6 10-7 10H20q-11 0-5-10Z" fill="url(#face)" stroke="url(#rim)" stroke-width="1.2"/>
+<path d="M117 32 23 196h183Z" fill="url(#face)" stroke="url(#rim)" stroke-width=".6"/>
+<path d="m123 26 5 4 95 169-6-5M217 204l-1 6H25l-5-6" stroke="url(#rim)" stroke-width="1.1"/>
+<path d="m113 39-86 151M35 199h163" stroke="#f0f7ff" stroke-opacity=".21" stroke-width="1"/>
+</svg>
