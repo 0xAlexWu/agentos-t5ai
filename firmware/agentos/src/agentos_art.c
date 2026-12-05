@@ -10879,4 +10879,3 @@ static const uint8_t ninja_pixels[] = {
 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 };
 const lv_image_dsc_t agentos_ninja = {.header = {.magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_ARGB8888, .w = 22, .h = 22, .stride = 88}, .data_size = sizeof(ninja_pixels), .data = ninja_pixels};
-const lv_image_dsc_t *const agentos_icons[12] = {&agentos_wallet,&agentos_send,&agentos_receive,&agentos_history,&agentos_swap,&agentos_stake,&agentos_nft,&agentos_ai,&agentos_apps,&agentos_nfc,&agentos_files,&agentos_settings};

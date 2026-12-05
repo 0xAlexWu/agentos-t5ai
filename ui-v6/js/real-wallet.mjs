@@ -1,3 +1,4 @@
+import {addressQr,receiveAddresses} from './receive-lib.mjs';
 import {STORAGE_KEY} from './wallet-lib.mjs';
 import {InjPassConnector} from './vendor/injpass/index.js';
 const INJ=window.INJ,$=(s,r=document)=>r.querySelector(s);
@@ -52,7 +53,7 @@ function backupPage(draft){return api.axPage({step:5,icon:'keypad',title:'Back u
  }catch(e){error(p,e);}
  };},unmount(){draft.mnemonic='';}});}
 function unlockPage(){return api.axPage({step:3,icon:'keypad',title:'Unlock your wallet',sub:'Enter the password for your encrypted local wallet.',btn:'Unlock',body:`${field('wallet-unlock','Wallet password','Enter your password')}<p class="wallet-error" role="alert"></p>`,mount(p){$('#axGo',p).onclick=async()=>{const b=$('#axGo',p);if(b.disabled)return;b.disabled=true;try{const i=$('#wallet-unlock',p);const opened=await workerJob('unlock',{record:activeRecord,password:i.value});i.value='';opened.mnemonic='';api.push(localReadyPage());}catch(e){error(p,e);}finally{b.disabled=false;}};}});}
-const current=()=>activeRecord?{address:activeRecord.address,injectiveAddress:activeRecord.injectiveAddress}:connectedWallet;
+const current=()=>connectedWallet||(activeRecord?{address:activeRecord.address,injectiveAddress:activeRecord.injectiveAddress}:null);
 function simple(title,body,mount){return {title,body:`<div class="wallet-app-content">${body}</div>`,mount};}
 const noWallet=()=>simple('Wallet','<h2>No wallet connected</h2><p>Create a wallet in Activation or authorize INJ Pass.</p><button class="btn dark" id="wallet-setup">Set up wallet</button>',p=>{$('#wallet-setup',p).onclick=()=>{INJ.closeApp();INJ.showSetup();};});
 INJ.registerApp('assets',()=>{
@@ -64,7 +65,15 @@ INJ.registerApp('assets',()=>{
  }catch(e){if(p.isConnected)$('#live-state',p).textContent='Balance unavailable: '+e.message;}
  });
 });
-INJ.registerApp('receive',()=>{const w=current();if(!w)return noWallet();return simple('Receive',`<h2>Your addresses</h2><p>Injective</p><p class="wallet-address">${esc(w.injectiveAddress||'Native address unavailable from connector')}</p><p>EVM</p><p class="wallet-address">${esc(w.address)}</p><button class="btn dark" id="wallet-copy">Copy EVM address</button>`,p=>{$('#wallet-copy',p).onclick=async()=>{try{await navigator.clipboard.writeText(w.address);$('#wallet-copy',p).textContent='Copied';}catch{$('#wallet-copy',p).textContent='Select the address to copy';}};});});
+INJ.registerApp('receive',()=>{
+ const w=current();if(!w)return noWallet();
+ let addresses;try{addresses=receiveAddresses(w.address);}catch{return simple('Receive','<h2>Address unavailable</h2><p>Reconnect your wallet to verify its receiving address.</p>');}
+ return simple('Receive',`<p class="wallet-note">Same wallet · two address formats</p><div class="receive-codes">${[['INJ',addresses.injectiveAddress],['EVM',addresses.address]].map(([name,address])=>`<section class="receive-code"><h3>${name}</h3>${addressQr(address)}<p class="wallet-address">${esc(address)}</p><button class="btn dark" data-copy="${esc(address)}">Copy ${name}</button></section>`).join('')}</div>`,p=>{p.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied';}catch{b.textContent='Select address to copy';}});});
+});
+INJ.registerApp('pair',()=>simple('Pairing',`<h2>Pair with INJ Pass</h2><p>${connectedWallet?'INJ Pass wallet authorized for this browser session.':'No phone or INJ Pass wallet connected.'}</p>${connectedWallet?`<p class="wallet-address">${esc(connectedWallet.address)}</p><button class="btn dark" id="pair-disconnect">Disconnect INJ Pass</button>`:'<button class="btn dark" id="pair-connect">Connect INJ Pass</button>'}<p class="wallet-note">Wallet authorization uses the INJ Pass web connector. Native Bluetooth phone pairing is not connected in this preview.</p><p class="wallet-error" role="alert"></p>`,p=>{
+ const disconnect=$('#pair-disconnect',p);if(disconnect)disconnect.onclick=()=>{connector?.disconnect();connectedWallet=null;INJ.closeApp();};
+ const connect=$('#pair-connect',p);if(connect)connect.onclick=async()=>{connect.disabled=true;try{connector?.disconnect();connector=new InjPassConnector({embedUrl:origin+'/embed',mode:'modal',size:{width:'320px',height:'450px'}});connector.onDisconnect(()=>{connectedWallet=null;});const w=await connector.connect();receiveAddresses(w.address);connectedWallet=w;INJ.closeApp();}catch(e){error(p,e);}finally{connect.disabled=false;}};
+}));
 INJ.registerApp('send',()=>simple('Send','<h2>Signing integration pending</h2><p>Native device signing, fee review and network verification are not connected. No transfer is simulated or submitted here.</p>'));
 INJ.registerApp('multisig',()=>simple('Multisig','<h2>No vault connected</h2><p>A real multisig contract and signer policy are required. No approvals or executed transactions are simulated.</p>'));
 INJ.registerApp('snow',()=>simple('Cold Mode','<h2>Hardware control required</h2><p>This browser cannot turn off your board’s Wi-Fi, Bluetooth or camera. Air-gapped mode is not active.</p>'));
@@ -72,5 +81,5 @@ INJ.registerApp('history',()=>{const w=current();return simple('History',w?`<a h
 INJ.registerApp('network',()=>simple('Network','<h2>Device radios</h2><p>Board Wi-Fi and BLE drivers are not connected to this browser. No scan or pairing is simulated.</p><p>This page uses the computer’s internet connection.</p>'));
 INJ.registerApp('security',()=>simple('Security',`<h2>Wallet protection</h2><p>${activeRecord?'AES-256-GCM encrypted recovery phrase, protected by your wallet password.':'No local wallet stored.'}</p><p>Passwords and recovery phrases are not uploaded to INJ Pass or any backend. Device PIN and secure boot require native firmware implementation.</p>`));
 
-for(const id of ['swap','stake','pay','nfc','pair'])INJ.registerApp(id,()=>simple('Integration pending','<h2>Device integration required</h2><p>No radio pairing, approval, swap, staking or payment is simulated in this development build.</p>'));
+for(const id of ['swap','stake','pay','nfc'])INJ.registerApp(id,()=>simple('Integration pending','<h2>Device integration required</h2><p>No radio pairing, approval, swap, staking or payment is simulated in this development build.</p>'));
 INJ.realWalletReady=true;

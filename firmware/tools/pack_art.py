@@ -14,8 +14,9 @@ for name in ids:
  out.append('};')
  out.append(f'const lv_image_dsc_t agentos_{name} = {{.header = {{.magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_ARGB8888, .w = {im.width}, .h = {im.height}, .stride = {im.width*4}}}, .data_size = sizeof({name}_pixels), .data = {name}_pixels}};')
  header.append(f'extern const lv_image_dsc_t agentos_{name};')
-out.append('const lv_image_dsc_t *const agentos_icons[12] = {'+','.join('&agentos_'+n for n in ids[:12])+'};')
-header.append('extern const lv_image_dsc_t *const agentos_icons[12];')
+# Home icons are now generated separately by export_home_art.cjs.
+header.append('extern const lv_image_dsc_t *const agentos_icons[16];')
+header.append('extern const lv_image_dsc_t agentos_waterdrops;')
 (root/'agentos/src/agentos_art.c').write_text('\n'.join(out)+'\n')
 (root/'agentos/include/agentos_art.h').write_text('\n'.join(header)+'\n')
 print('Packed ARGB8888 resources:',sum((root/'generated'/f'{n}.png').stat().st_size for n in ids),'PNG bytes')

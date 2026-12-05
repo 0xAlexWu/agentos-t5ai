@@ -231,6 +231,13 @@ I.security=
    +`<circle cx="30" cy="8.8" r="1.6" fill="url(#k-brass)" stroke="#5e3c06" stroke-width=".3"/>`;
 })();
 
+I.pair=
+ bg('k-teal','k-leather')
+ +`<g filter="url(#k-sh-l)"><rect x="16" y="8" width="25" height="45" rx="5" fill="url(#k-chrome-v)" stroke="#182229" stroke-width=".8"/></g>`
+ +`<rect x="18.5" y="13" width="20" height="32" rx="1.7" fill="#112b37"/><rect x="20" y="14.5" width="17" height="28.5" rx="1" fill="#72c7d9" fill-opacity=".25"/>`
+ +`<path d="M25 10.5h7M25 48.5h7" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/>`
+ +`<path d="M25 30l3 3 5-7M44 23a9 9 0 0 1 0 13M48 19a15 15 0 0 1 0 21" fill="none" stroke="url(#k-chrome)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+
 I.about=
  bg('k-slate','k-leather')
  +`<g filter="url(#k-sh-l)"><rect x="9.5" y="10.5" width="41" height="39" rx="4.4" fill="url(#k-chrome-v)" filter="url(#k-brush-d)"/></g>`

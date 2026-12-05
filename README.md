@@ -2,13 +2,15 @@
 
 INJ Pass 风格的嵌入式桌面原型，目标硬件为 **T5-BOARD_V102 + T5-BOARD-35565LCD**：ILI9488 显示、GT1151 触摸、320 × 480 竖屏。
 
-包含黑底玻璃风格开机、两页三行两列桌面、左右滑动、长按排序、跨页拖动、背景选择，以及 12 个离线功能演示页。
+包含黑底开机、白色水滴桌面、每页 2×2 大图标、共四页；支持左右滑动、长按排序、跨页拖动、壁纸选择和自定义运营商名称（默认 Ninjas）。桌面 About 已替换为手机配对，设备信息与许可说明收进 Settings。
 
 **当前状态：原生 LVGL 本机编译和触摸模拟测试通过；T5AI 交叉编译和实机烧录尚未完成。** 原电脑空间不足，未生成可交付固件，也未改动开发板原程序。钱包、交易、AI、云盘等目前使用演示内容，尚未连接真实服务。
 
-![Native LVGL home screen](firmware/validation/home.png)
+![Native LVGL home screen](firmware/validation/native-four-page-home.png)
 
 ## 2026-12-05 开发进度
+
+Receive 已支持同时显示 INJ / EVM 地址及两个独立二维码。浏览器版使用当前钱包地址；原生版新增授权账户接入接口，未连接账户时不显示占位地址。原生 LVGL 实际帧缓冲中的两个二维码已通过独立解码测试。运营商名称保存与旧版布局迁移均已测试。
 
 新增 [`ui-v6/`](ui-v6/README.md)：基于提供的 v6 ZIP，白色水滴主屏、真实本地钱包创建、24 个恢复词和加密钱包存储；可选采集电脑麦克风作为额外输入。此钱包功能当前在浏览器中运行，尚未移植至开发板。
 
@@ -45,13 +47,13 @@ bash firmware/tools/build.sh
 
 如果初始化下载中断，可重跑初始化脚本。若缺少系统编译工具，按 [TuyaOpen 官方环境文档](https://docs.tuyaopen.ai/zh/docs/quick-start/enviroment-setup) 安装后重试。Windows 原生 PowerShell 的构建流程请使用官方 SDK 工具，仓库脚本使用 Bash。
 
-## 激活流程（浏览器版）
+## 旧版激活流程（保留参考，ag-os-preview）
 
 新增欢迎、语言、网络状态、加密解锁、INJ Pass 钱包和 Chat 设置，完成后进入桌面。激活资料使用 AES-256-GCM 加密；这不是固件加密，也不在本地创建私钥。真实钱包授权需要 INJ Pass 部署允许当前页面的 origin。
 
 当前发送尚未打通：现有连接协议不返回签名网络，因此本地发送保持禁用，可跳转 INJ Pass 完成。Wi-Fi/BLE 仍待开发板驱动接入。上述改动尚未移植至原生 C 固件。[详细实现与限制](ag-os-preview/ACTIVATION.md)。
 
-## 本地网页预览
+## 旧版本地网页预览（保留参考）
 
 不需安装 Node.js 依赖：
 
@@ -66,7 +68,7 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory ag-os-preview
 纯状态逻辑测试：
 
 ```bash
-cc -std=c11 -Wall -Wextra -Werror -Ifirmware/agentos/include firmware/agentos/src/agentos_model.c firmware/tests/test_model.c -o /tmp/agentos-model-test
+cc -std=c11 -Wall -Wextra -Werror -Ifirmware/agentos/include firmware/agentos/src/agentos_model.c firmware/agentos/src/agentos_address.c firmware/tests/test_model.c -o /tmp/agentos-model-test
 /tmp/agentos-model-test
 ```
 

@@ -33,6 +33,15 @@ Dependencies are pinned in the lockfile; see `THIRD_PARTY_NOTICES.md`. Tests ver
 
 ## Native firmware status
 
-The C firmware has the opaque water-drop asset and static rendering changes, with native LVGL host tests. The browser wallet, microphone collection and radio interfaces have **not** been ported into the C firmware. It still uses the prior two-page offline layout, rather than this browser's 4×4 design.
+The C firmware has the opaque water-drop asset and static rendering changes, with native LVGL host tests. The browser wallet, microphone collection and radio interfaces have **not** been ported into the C firmware. Both interfaces now use four horizontally paged 2×2 grids. Native Receive has a public-address integration hook and two real QR codes; it does not create or connect a wallet itself.
 
 No v6.1 device binary or GitHub firmware release has been produced, and no device has been flashed. See `firmware/RELEASE_STATUS.md` for remaining work and build-space requirements.
+
+## Four-page interface update
+
+- 16 large icons, arranged 2×2 on each of four pages; swipe horizontally, use arrow keys, or tap the page dots.
+- Pairing replaces About on page 3. It can authorize/disconnect an INJ Pass web wallet; Bluetooth pairing remains pending.
+- Device information, Legal and Open-source Licenses are under Settings → About.
+- Settings → Customize Carrier changes the status-bar label, saved locally; default Ninjas, up to 16 ASCII characters.
+- Receive presents both raw INJ and EVM address QR codes together. Both are derived from the active wallet's same 20-byte address, generated locally with no remote QR service. Each has a copy button.
+- `npm run build:receive --prefix ui-v6` rebuilds the checked-in QR/address helper. `npm test --prefix ui-v6` independently decodes both QR payloads as well as checking wallet encryption/derivation.

@@ -2,15 +2,21 @@
 #define AGENTOS_MODEL_H
 #include <stdbool.h>
 #include <stdint.h>
-#define AGENTOS_APPS 12
+#define AGENTOS_APPS 16
+#define AGENTOS_PAGES 4
+#define AGENTOS_PAGE_APPS 4
+#define AGENTOS_CARRIER_MAX 16
 #define AGENTOS_WALLPAPERS 7
-#define AGENTOS_PREF_MAGIC 0x41474f31u
+#define AGENTOS_PREF_MAGIC 0x41474f32u
 typedef struct {
     uint32_t magic;
     uint8_t order[AGENTOS_APPS];
     uint8_t wallpaper;
-    uint8_t reserved[3];
+    char carrier[AGENTOS_CARRIER_MAX + 1];
+    uint8_t reserved[2];
 } agentos_preferences_t;
+bool agentos_set_carrier(agentos_preferences_t *prefs, const char *name);
+bool agentos_migrate_v1(agentos_preferences_t *prefs, const void *data, unsigned length);
 void agentos_defaults(agentos_preferences_t *prefs);
 bool agentos_valid(const agentos_preferences_t *prefs);
 bool agentos_move(agentos_preferences_t *prefs, unsigned from, unsigned to);
