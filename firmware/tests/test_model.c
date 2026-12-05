@@ -8,6 +8,7 @@ int main(void)
     agentos_preferences_t p;
     agentos_defaults(&p);
     assert(agentos_valid(&p));
+    assert(p.wallpaper == 1);
     assert(agentos_move(&p, 0, 15));
     assert(p.order[0] == 1 && p.order[15] == 0);
     assert(agentos_move(&p, 15, 0));

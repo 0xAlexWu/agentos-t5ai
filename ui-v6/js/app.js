@@ -7,7 +7,7 @@ const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const store={get:k=>{try{return localStorage.getItem('injpass.'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('injpass.'+k,v)}catch(e){}}};
 
-const INJ={ state:{theme:store.get('theme')||'light',scale:store.get('scale')||'fit',activated:store.get('activated')==='1'}, BOOT_MS:4200, timers:[], bootStartedAt:0, homeShownAt:0 };
+const INJ={ state:{theme:store.get('theme')||'dark',scale:store.get('scale')||'fit',activated:store.get('activated')==='1'}, BOOT_MS:4200, timers:[], bootStartedAt:0, homeShownAt:0 };
 window.INJ=INJ;
 const screen=$('#screen');
 const layers={boot:$('#boot'),setup:$('#setup'),home:$('#home'),app:$('#app')};
@@ -274,7 +274,7 @@ function curve(t){for(let i=1;i<BOOT_KEYS.length;i++){const a=BOOT_KEYS[i-1],b=B
 function showLayer(name){for(const k in layers){layers[k].style.display=k===name?(k==='boot'?'flex':'block'):'none'}layers.home.style.display=(name==='home'||name==='app')?'block':'none';layers.app.style.display=name==='app'?'block':'none'}
 INJ.boot=function(opt={}){
   INJ.clearTimers();resetAll();
-  const b=layers.boot;b.classList.remove('out');b.innerHTML=`<div class="b-word">INJ <b>Pass</b></div><div class="b-start" id="bStart">AgentOS is starting…</div><div class="b-bar"><div class="b-fill" id="bFill"></div></div><div class="b-step" id="bStep"></div>`;
+  const b=layers.boot;b.classList.remove('out');b.innerHTML=`<div class="b-word">INJ <b>Pass</b></div><div class="b-powered"><span>Powered by</span><img src="assets/injective-ocean.svg" alt="Injective" width="132" height="26"></div><div class="b-start" id="bStart">AgentOS is starting…</div><div class="b-bar"><div class="b-fill" id="bFill"></div></div><div class="b-step" id="bStep"></div>`;
   showLayer('boot');setStatus(true);sbSetup(false);
   const fill=$('#bFill'),step=$('#bStep');
   const set=p=>{fill.style.width=(p*100).toFixed(2)+'%';let s='';for(const [t,txt] of BOOT_STEPS)if(p>=t)s=txt;step.textContent=s};

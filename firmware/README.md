@@ -4,7 +4,8 @@ Native LVGL 9 offline UI prototype for the user's T5-BOARD_V102 and T5-BOARD-355
 
 ## Implemented
 
-- Black startup screen, glass prism, silver progress bar, AgentOS branding.
+- Black startup screen, glass prism, larger INJ Pass wordmark, Powered by Injective line and silver progress bar. The supplied Ocean logo retains its original colors and aspect ratio; native artwork is rasterized once at 132 × 26 pixels.
+- Dark wallpaper and app colors by default for a fresh configuration; saved wallpaper choices remain respected.
 - Four centered pages with a 2 × 2 grid of 100-pixel icons per page; touchscreen paging.
 - Native long-press dragging and cross-page dragging after holding at an edge.
 - Wallpaper choices and validated app-order preferences under the dedicated `agentos_ui_v2` KV key (validated migration from v1).
@@ -78,3 +79,5 @@ node firmware/tests/check_receive_qr.mjs
 The host test alone injects a public test-vector account, checks all four pages, carrier persistence across preference reload, drag/reorder and zero idle redraws. The independent decoder scans both QR codes in the actual LVGL framebuffer. **Never fund the public test-vector account.**
 
 To regenerate the native icons after editing original `ui-v6` artwork: `npm ci --prefix firmware/tools --ignore-scripts`, then `node firmware/tools/export_home_art.cjs`.
+
+Brand assets: the user-supplied Injective SVG is kept in `ui-v6/assets/injective-ocean-original.svg`; `export_injective_brand.cjs` checks its visible bounds, trims excess transparent margin without clipping artwork, and creates both the browser SVG and native image. Run `node firmware/tools/export_injective_brand.cjs` from a prepared checkout to regenerate.

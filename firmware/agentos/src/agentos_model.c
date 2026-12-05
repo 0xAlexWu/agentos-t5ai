@@ -9,6 +9,7 @@ void agentos_defaults(agentos_preferences_t *p)
 {
     memset(p, 0, sizeof(*p));
     p->magic = AGENTOS_PREF_MAGIC;
+    p->wallpaper = 1; /* Dark by default; explicit saved preferences still win. */
     strcpy(p->carrier, "Ninjas");
     for (unsigned i = 0; i < AGENTOS_APPS; ++i) p->order[i] = i;
 }

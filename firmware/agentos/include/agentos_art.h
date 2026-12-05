@@ -17,3 +17,5 @@ extern const lv_image_dsc_t agentos_ninja;
 extern const lv_image_dsc_t *const agentos_icons[16];
 
 extern const lv_image_dsc_t agentos_waterdrops;
+
+extern const lv_image_dsc_t agentos_injective_brand;

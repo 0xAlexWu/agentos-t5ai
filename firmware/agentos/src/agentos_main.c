@@ -37,7 +37,7 @@ static void flat(lv_obj_t *obj)
 {
     lv_obj_remove_style_all(obj);
     lv_obj_set_style_text_font(obj, &lv_font_montserrat_14, 0);
-    lv_obj_set_style_text_color(obj, lv_color_hex(0x20272d), 0);
+    lv_obj_set_style_text_color(obj, lv_color_hex(prefs.wallpaper==0?0x20272d:0xeeeaf6), 0);
     lv_obj_remove_flag(obj, LV_OBJ_FLAG_SCROLLABLE);
 }
 static lv_obj_t *label(lv_obj_t *parent, const char *text, int x, int y, int width, const lv_font_t *font)
@@ -51,9 +51,9 @@ static lv_obj_t *label(lv_obj_t *parent, const char *text, int x, int y, int wid
 }
 static void glass(lv_obj_t *obj)
 {
-    lv_obj_set_style_bg_color(obj, lv_color_hex(0xffffff), 0);
+    lv_obj_set_style_bg_color(obj, lv_color_hex(prefs.wallpaper==0?0xffffff:0x25252f), 0);
     lv_obj_set_style_bg_opa(obj, LV_OPA_COVER, 0);
-    lv_obj_set_style_bg_grad_color(obj, lv_color_hex(0xe5e8ec), 0);
+    lv_obj_set_style_bg_grad_color(obj, lv_color_hex(prefs.wallpaper==0?0xe5e8ec:0x191920), 0);
     lv_obj_set_style_bg_grad_dir(obj, LV_GRAD_DIR_VER, 0);
     lv_obj_set_style_border_color(obj, lv_color_hex(0xc4bfd5), 0);
     lv_obj_set_style_border_opa(obj, 75, 0);
@@ -249,7 +249,7 @@ static void wallpaper_event(lv_event_t *e)
 {
     prefs.wallpaper=(uint8_t)(uintptr_t)lv_event_get_user_data(e);
     apply_background();save_preferences();
-    for(unsigned i=0;i<7;++i) lv_obj_set_style_border_opa(wallpaper_buttons[i],i==prefs.wallpaper?220:60,0);
+    open_app(15); /* Rebuild Settings with the selected light/dark palette. */
 }
 static void edit_event(lv_event_t *e) { (void)e;show_home();set_editing(true); }
 static void restart_event(lv_event_t *e);
@@ -259,7 +259,7 @@ static lv_obj_t *panel(const char *heading,const char *detail,int y)
     lv_obj_set_pos(obj,0,y);lv_obj_set_size(obj,280,95);
     label(obj,heading,14,14,250,&lv_font_montserrat_16);
     lv_obj_t *desc=label(obj,detail,14,43,250,&lv_font_montserrat_12);
-    lv_obj_set_style_text_color(desc,lv_color_hex(0x646b75),0);
+    lv_obj_set_style_text_color(desc,lv_color_hex(prefs.wallpaper==0?0x646b75:0xaaa9b7),0);
     return obj;
 }
 static void keyboard_event(lv_event_t *e)
@@ -278,7 +278,7 @@ static lv_obj_t *text_input(const char *placeholder,int y,bool numeric)
     lv_obj_t *input=lv_textarea_create(body);lv_obj_set_pos(input,0,y);lv_obj_set_size(input,280,43);
     lv_textarea_set_one_line(input,true);lv_textarea_set_placeholder_text(input,placeholder);
     lv_obj_set_style_text_font(input,&lv_font_montserrat_12,0);
-    lv_obj_set_style_text_color(input,lv_color_hex(0x20272d),0);glass(input);
+    lv_obj_set_style_text_color(input,lv_color_hex(prefs.wallpaper==0?0x20272d:0xeeeaf6),0);glass(input);
     if(numeric) lv_textarea_set_accepted_chars(input,"0123456789.");
     lv_obj_add_event_cb(input,keyboard_event,LV_EVENT_FOCUSED,NULL);
     return input;
@@ -368,6 +368,10 @@ static void open_app(unsigned id)
 {
     if(id>=AGENTOS_APPS)return;
     set_editing(false);lv_obj_add_flag(home,LV_OBJ_FLAG_HIDDEN);lv_obj_remove_flag(apps_view,LV_OBJ_FLAG_HIDDEN);
+    lv_color_t fg=lv_color_hex(prefs.wallpaper==0?0x20272d:0xeeeaf6);
+    lv_obj_set_style_bg_color(apps_view,lv_color_hex(prefs.wallpaper==0?0xf3f4f6:0x0c0c10),0);
+    lv_obj_set_style_text_color(apps_view,fg,0);lv_obj_set_style_text_color(body,fg,0);
+    lv_obj_t *back=lv_obj_get_child(apps_view,0);glass(back);lv_obj_set_style_text_color(back,fg,0);
     lv_label_set_text(title,agentos_names[id]);lv_obj_clean(body);
     lv_obj_scroll_to_y(body,0,LV_ANIM_OFF);
     keyboard=lv_keyboard_create(body);lv_obj_set_size(keyboard,280,150);lv_obj_set_pos(keyboard,0,230);
@@ -485,7 +489,7 @@ static void create_home(void)
     }
     build_home();
     apps_view=lv_obj_create(lv_screen_active());flat(apps_view);lv_obj_set_size(apps_view,320,480);
-    lv_obj_set_style_bg_color(apps_view,lv_color_hex(0xf3f4f6),0);lv_obj_set_style_bg_opa(apps_view,LV_OPA_COVER,0);
+    lv_obj_set_style_bg_color(apps_view,lv_color_hex(prefs.wallpaper==0?0xf3f4f6:0x0c0c10),0);lv_obj_set_style_bg_opa(apps_view,LV_OPA_COVER,0);
     button(apps_view,"Home",12,10,62,home_event,NULL);
     title=label(apps_view,"",86,21,218,&lv_font_montserrat_16);
     body=lv_obj_create(apps_view);flat(body);lv_obj_set_pos(body,20,69);lv_obj_set_size(body,280,397);
@@ -511,8 +515,11 @@ static void start_ui(void)
     lv_obj_set_style_text_color(lv_screen_active(),lv_color_hex(0xeeeaf6),0);
     lv_obj_set_style_text_font(lv_screen_active(),&lv_font_montserrat_14,0);
     lv_obj_t *prism=lv_image_create(lv_screen_active());lv_image_set_src(prism,&agentos_prism);lv_obj_set_pos(prism,95,112);
-    lv_obj_t *brand=label(lv_screen_active(),"INJ PASS",0,253,320,&lv_font_montserrat_20);lv_obj_set_style_text_align(brand,LV_TEXT_ALIGN_CENTER,0);
-    lv_obj_t *starting=label(lv_screen_active(),"AgentOS is starting...",0,289,320,&lv_font_montserrat_12);lv_obj_set_style_text_align(starting,LV_TEXT_ALIGN_CENTER,0);
+    lv_obj_t *brand=label(lv_screen_active(),"INJ Pass",0,253,320,&lv_font_montserrat_28);lv_obj_set_style_text_align(brand,LV_TEXT_ALIGN_CENTER,0);
+    lv_obj_t *starting=label(lv_screen_active(),"AgentOS is starting...",0,354,320,&lv_font_montserrat_12);lv_obj_set_style_text_align(starting,LV_TEXT_ALIGN_CENTER,0);
+    lv_obj_t *powered=label(lv_screen_active(),"Powered by",55,310,76,&lv_font_montserrat_12);
+    lv_obj_set_style_text_color(powered,lv_color_hex(0xb8bbc3),0);
+    lv_obj_t *injective=lv_image_create(lv_screen_active());lv_image_set_src(injective,&agentos_injective_brand);lv_obj_set_pos(injective,133,304);
     boot_label=label(lv_screen_active(),"Initializing system",28,396,240,&lv_font_montserrat_12);
     boot_percent=label(lv_screen_active(),"0%",264,396,45,&lv_font_montserrat_12);
     boot_bar=lv_bar_create(lv_screen_active());lv_obj_set_pos(boot_bar,28,421);lv_obj_set_size(boot_bar,264,4);

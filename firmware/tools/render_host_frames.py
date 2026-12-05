@@ -8,7 +8,7 @@ def chunk(kind, data):
 
 out = Path('firmware/validation')
 out.mkdir(exist_ok=True)
-for name in ['home', 'page2', 'page4', 'receive', 'pairing', 'settings', 'carrier']:
+for name in ['boot', 'home', 'page2', 'page4', 'receive', 'pairing', 'settings', 'carrier']:
     pixels = Path(f'artifacts/frames/agentos-{name}.bgra').read_bytes()
     assert len(pixels) == 320 * 480 * 4
     rows = bytearray()

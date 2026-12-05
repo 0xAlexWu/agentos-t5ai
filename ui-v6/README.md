@@ -45,3 +45,5 @@ No v6.1 device binary or GitHub firmware release has been produced, and no devic
 - Settings → Customize Carrier changes the status-bar label, saved locally; default Ninjas, up to 16 ASCII characters.
 - Receive presents both raw INJ and EVM address QR codes together. Both are derived from the active wallet's same 20-byte address, generated locally with no remote QR service. Each has a copy button.
 - `npm run build:receive --prefix ui-v6` rebuilds the checked-in QR/address helper. `npm test --prefix ui-v6` independently decodes both QR payloads as well as checking wallet encryption/derivation.
+
+Startup branding: dark is the default theme when no preference is saved; manual light/dark choices persist. The larger INJ Pass title is followed by Powered by and the supplied Injective Ocean wordmark, fitted proportionally after checking transparent bounds.

@@ -17,6 +17,7 @@ for name in ids:
 # Home icons are now generated separately by export_home_art.cjs.
 header.append('extern const lv_image_dsc_t *const agentos_icons[16];')
 header.append('extern const lv_image_dsc_t agentos_waterdrops;')
+header.append('extern const lv_image_dsc_t agentos_injective_brand;')
 (root/'agentos/src/agentos_art.c').write_text('\n'.join(out)+'\n')
 (root/'agentos/include/agentos_art.h').write_text('\n'.join(header)+'\n')
 print('Packed ARGB8888 resources:',sum((root/'generated'/f'{n}.png').stat().st_size for n in ids),'PNG bytes')

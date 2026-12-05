@@ -68,7 +68,7 @@ body[data-theme=dark] .btns button{background:#23262d;color:#6bb0ff}
 
 /* ---------- boot ---------- */
 #boot{background:#000;display:flex;flex-direction:column;align-items:center;color:#fff;z-index:40}
-#boot .b-word{margin-top:168px;font-size:25px;font-weight:300;letter-spacing:1px;animation:fadeUp .9s .25s var(--ease) both}
+#boot .b-word{margin-top:162px;font-size:32px;font-weight:300;letter-spacing:1px;animation:fadeUp .9s .25s var(--ease) both}
 #boot .b-word b{font-weight:600}
 #boot .b-os{margin-top:8px;font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:#8d9097;animation:fadeUp .9s .4s var(--ease) both}
 #boot .b-start{position:absolute;left:0;right:0;top:342px;text-align:center;font-size:13px;color:#c9cbd1;letter-spacing:.3px}
@@ -549,3 +549,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .receive-code .wallet-address{font-size:10px;line-height:15px;word-break:break-all;min-height:60px;margin:10px 0}
 .receive-code button{font-size:11px;padding:8px 4px;width:100%;min-height:32px}
 @media(prefers-reduced-motion:reduce){#homePages{transition:none}}
+
+#boot .b-powered{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:24px;font-size:12px;line-height:26px;color:#b8bbc3;white-space:nowrap}
+#boot .b-powered img{display:block;width:132px;height:auto;object-fit:contain}
