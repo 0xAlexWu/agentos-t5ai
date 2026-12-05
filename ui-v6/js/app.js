@@ -274,13 +274,13 @@ function curve(t){for(let i=1;i<BOOT_KEYS.length;i++){const a=BOOT_KEYS[i-1],b=B
 function showLayer(name){for(const k in layers){layers[k].style.display=k===name?(k==='boot'?'flex':'block'):'none'}layers.home.style.display=(name==='home'||name==='app')?'block':'none';layers.app.style.display=name==='app'?'block':'none'}
 INJ.boot=function(opt={}){
   INJ.clearTimers();resetAll();
-  const b=layers.boot;b.classList.remove('out');b.innerHTML=`<div class="b-word">INJ <b>Pass</b></div><div class="b-powered"><span>Powered by</span><img src="assets/injective-ocean.svg" alt="Injective" width="132" height="26"></div><div class="b-start" id="bStart">AgentOS is starting…</div><div class="b-bar"><div class="b-fill" id="bFill"></div></div><div class="b-step" id="bStep"></div>`;
+  const b=layers.boot;b.classList.remove('out');b.innerHTML=`<div class="b-word">INJ <b>Pass</b></div><div class="b-powered"><span>Powered by</span><img src="assets/injective-white.png" alt="Injective" width="112" height="22"></div><div class="b-start" id="bStart">AgentOS is starting…</div><div class="b-bar"><div class="b-fill" id="bFill"></div></div><div class="b-step" id="bStep"></div>`;
   showLayer('boot');setStatus(true);sbSetup(false);
   const fill=$('#bFill'),step=$('#bStep');
   const set=p=>{fill.style.width=(p*100).toFixed(2)+'%';let s='';for(const [t,txt] of BOOT_STEPS)if(p>=t)s=txt;step.textContent=s};
   if(opt.freeze!=null){set(opt.freeze);return}
   const dur=opt.ms||INJ.BOOT_MS;const t0=performance.now();INJ.bootStartedAt=t0;
-  const loop=now=>{const t=Math.min(1,(now-t0)/dur);set(curve(t));if(t<1)INJ.raf=requestAnimationFrame(loop);else{b.classList.add('out');INJ.later(()=>{INJ.state.activated?INJ.showHome(true):INJ.showSetup()},430)}};
+  const loop=now=>{const t=Math.min(1,(now-t0)/dur);set(curve(t));if(t<1)INJ.raf=requestAnimationFrame(loop);else{b.classList.add('out');INJ.later(()=>{INJ.routeAfterBoot?INJ.routeAfterBoot():(INJ.state.activated?INJ.showHome(true):INJ.showSetup())},430)}};
   INJ.raf=requestAnimationFrame(loop);
 };
 
@@ -526,6 +526,7 @@ function setHomePage(next){
  $$('.home-page-dot').forEach((b,i)=>{b.classList.toggle('active',i===homePage);b.setAttribute('aria-current',i===homePage?'page':'false');});
 }
 INJ.showHome=function(animate){
+ if(!INJ.realWalletReady){INJ.pendingHome=true;showLayer('boot');layers.boot.innerHTML='<div class="b-word">Loading AgentOS…</div>';return;}
  INJ.clearTimers();sbSetup(false);showLayer('home');layers.app.innerHTML='';layers.app.classList.remove('on');layers.home.classList.remove('away');setStatus(false);appNav=null;INJ.homeShownAt=performance.now();
  layers.home.innerHTML=`<div class="wall"><i></i><i></i><i></i></div><div class="home-viewport"><div id="homePages">${homePages().map(p=>`<div class="home-page" role="group" aria-label="Home page ${p+1}"><div class="grid">${GRID.slice(p*HOME_SLOTS,(p+1)*HOME_SLOTS).map(id=>appBtn(id,0)).join('')}</div></div>`).join('')}</div></div><nav class="home-pagination" aria-label="Home pages">${homePages().map(p=>`<button class="home-page-dot" data-page="${p}" aria-label="Home page ${p+1}"></button>`).join('')}</nav>`;
  layers.home.classList.remove('home-in');$$('.app',layers.home).forEach(a=>{a.style.opacity=1;a.style.transform='none'});setHomePage(homePage);
@@ -919,14 +920,15 @@ settings(){
   return {title:'Settings',body:`<div style="height:18px"></div><div class="segc settings-seg"><button data-t="light" class="${INJ.state.theme==='light'?'on':''}">Light</button><button data-t="dark" class="${INJ.state.theme==='dark'?'on':''}">Dark</button></div>
    ${group([cell({left:mini('sun','#ffd84a','#ff9f0a'),t:'Brightness',right:'<input type="range" id="brt" value="75" style="--p:75%;width:96px;flex:none">'}),cell({left:mini('wifi','#4fc3ff','#1a7ae6'),t:'Wi-Fi',v:'Driver pending',chev:1,tap:1,id:'wifi'}),cell({left:mini('globe','#93a4ff','#4a5de0'),t:'Language',v:'English',chev:1,tap:1})],'General')}
    ${group([cell({left:mini('refresh','#74e68f','#17b25a'),t:'Software Update',v:'Development',chev:1,tap:1}),cell({left:mini('about','#d3d5dc','#8f93a0'),t:'About',chev:1,tap:1,id:'ab'})],'System')}
-   ${group([cell({t:'Restart',tc:'var(--tint)',tap:1,id:'rs'}),cell({t:'Reset Activation…',tc:'var(--red)',tap:1,id:'ra'})])}<div style="height:14px"></div>`,
+   ${group([cell({t:'Restart',tc:'var(--tint)',tap:1,id:'rs'}),cell({t:'Lock Device',tc:'var(--red)',tap:1,id:'ra'})])}<div style="height:14px"></div>`,
    mount(p){$$('.settings-seg button',p).forEach(b=>b.onclick=()=>INJ.setTheme(b.dataset.t));
      $$('.switch',p).forEach(s=>s.onclick=()=>s.classList.toggle('on'));
      const r=$('#brt',p);r.oninput=()=>{r.style.setProperty('--p',r.value+'%');screen.style.filter=`brightness(${.55+r.value/222})`};
      $('[data-id=wifi]',p).onclick=()=>openSub('network');
      $('[data-id=ab]',p).onclick=()=>openSub('about');
      $('[data-id=rs]',p).onclick=()=>alertBox({title:'Restart INJ Pass?',buttons:[{t:'Cancel'},{t:'Restart',bold:1,fn:()=>INJ.boot()}]});
-     $('[data-id=ra]',p).onclick=()=>alertBox({title:'Reset Activation?',msg:'You will go through setup again.',buttons:[{t:'Cancel'},{t:'Reset',cls:'red',bold:1,fn:()=>{store.set('activated','0');INJ.state.activated=false;INJ.showSetup()}}]})}}}
+     $('[data-id=ra]',p).onclick=()=>INJ.showLock?.();}}}
+
 };
 function sendConfirm(to,amt){
   return {title:'Confirm',body:`<div class="amt" style="margin-top:20px">${amt}<small>INJ</small></div><div id="cBody">${group([cell({t:'To',v:to}),cell({t:'Network',v:'Injective Mainnet'}),cell({t:'Fee',v:'0.00008 INJ'}),cell({t:'Total',v:'<b>'+(parseFloat(amt||0)+0.00008).toFixed(5)+' INJ</b>'})])}<div style="padding:20px 16px"><button class="btn" id="cGo">Send to Phone for Signing</button></div></div>`,
@@ -934,7 +936,7 @@ function sendConfirm(to,amt){
      INJ.later(()=>{$('#cBody',p).innerHTML=`<div class="center" style="padding-top:14px"><div class="bigcheck" style="width:64px;height:64px"><svg viewBox="0 0 40 40" style="width:30px"><path d="M9 21l8 8 15-17"/></svg></div><div style="font-weight:600;margin-top:12px">Signed &amp; Sent</div><div style="font-size:12px;color:var(--fg2);margin-top:2px">Tx 8F2A…91C0 · confirmed in 1 block</div></div><div style="padding:22px 16px"><button class="btn" id="cDone">Done</button></div>`;$('#cDone',p).onclick=()=>INJ.closeApp()},1700)}}};
 }
 /* ================= misc / wiring ================= */
-function resetAll(){layers.app.innerHTML='';layers.app.classList.remove('on');layers.home.innerHTML='';layers.home.classList.remove('away');layers.setup.innerHTML='';layers.setup.style.opacity='';$('#alerts').innerHTML='';screen.style.filter='';appNav=null;layers.boot.innerHTML=''}
+function resetAll(){if(setupNav)setupNav.clear();layers.app.innerHTML='';layers.app.classList.remove('on');layers.home.innerHTML='';layers.home.classList.remove('away');layers.setup.innerHTML='';layers.setup.style.opacity='';$('#alerts').innerHTML='';screen.style.filter='';appNav=null;layers.boot.innerHTML=''}
 INJ.goHome=function(){
   if(layers.boot.style.display==='block'||layers.setup.style.display==='block')return;
   if(appNav)INJ.closeApp();
@@ -946,12 +948,16 @@ $('#segTheme').addEventListener('click',e=>{const b=e.target.closest('button');i
 $('#segScale').addEventListener('click',e=>{const b=e.target.closest('button');if(b)INJ.setScale(b.dataset.scale)});
 $('#bReplay').onclick=()=>INJ.boot();
 $('#bAct').onclick=()=>INJ.showSetup();
-$('#bHome').onclick=()=>{INJ.state.activated=true;INJ.showHome(true)};
-$('#bReset').onclick=()=>{store.set('activated','0');INJ.state.activated=false;INJ.boot()};
+$('#bHome').onclick=()=>INJ.showHome(true);
+$('#bLock').onclick=()=>INJ.showLock?.();
+$('#bReset').onclick=()=>INJ.boot();
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='h'||e.key==='H'||e.key==='Escape')INJ.goHome();if(e.key==='l'||e.key==='L')INJ.setTheme(INJ.state.theme==='light'?'dark':'light')});
 window.addEventListener('resize',()=>{if(INJ.state.scale==='fit')INJ.setScale('fit')});
 
-INJ.setupAPI={axPage,push:page=>setupNav.push(page)};
+INJ.setupAPI={axPage,push:page=>setupNav.push(page),show:page=>{
+ INJ.clearTimers();if(setupNav)setupNav.clear();resetAll();showLayer('setup');setStatus(false);sbSetup(false);
+ setStatus(!!page.cls?.includes('dark'));setupNav=new Nav(layers.setup);return setupNav.push(page);
+}};
 INJ.registerApp=(id,factory)=>{APPS[id]=factory};
 /* init */
 injectDefs();
@@ -960,12 +966,13 @@ const q=new URLSearchParams(location.search);
 if(q.get('bare')!==null)document.body.classList.add('bare');
 INJ.setTheme(q.get('theme')||INJ.state.theme);
 INJ.setScale(q.get('scale')||INJ.state.scale);
-if(q.get('fresh')!==null){store.set('activated','0');INJ.state.activated=false}
+// Existing wallet activation is derived by the lifecycle module; URL flags never erase it.
 if(q.get('lang'))INJ.setLang(q.get('lang'));
 tick();setInterval(tick,15000);if(COLD.on)applyColdBar(true);
 const start=q.get('screen');
 if(start==='boot')INJ.boot(q.get('freeze')?{freeze:parseFloat(q.get('freeze'))}:{});
 else if(start==='setup')INJ.showSetup();
-else if(start==='home'){INJ.state.activated=true;INJ.showHome(false)}
+else if(start==='home'){INJ.showHome(false)}
+else if(start==='lock'){INJ.pendingLock=true;showLayer('setup')}
 else INJ.boot();
 })();

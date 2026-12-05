@@ -23,3 +23,5 @@ Status: **development source only, NOT a flashable release**.
 No reset, erase, write, flash or transaction was performed. No binary is included or implied by this source update.
 
 Latest source update changes UI and public-address rendering only. The user is clearing disk space; full ARM compilation and flashing remain deferred.
+
+Latest browser lifecycle update: Create/Connect activation is separate from a password-verified PIN enrollment and locked sessions. Production routing and PIN tests pass; the PIN only gates browser UI, with wallet password encryption unchanged. Native startup uses the supplied white PNG at 112 × 22. Native PIN, wallet activation and USB pairing remain pending.

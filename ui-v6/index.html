@@ -42,13 +42,15 @@
       <button id="bReplay">▶ 重播开机 Boot</button>
       <button id="bAct">✦ 激活流程 Activation</button>
       <button id="bHome">⌂ 主界面 Home</button>
-      <button id="bReset">↺ 重置并重新激活</button>
+      <button id="bLock">🔒 锁定界面 Lock Screen</button>
+      <button id="bReset">↺ 锁定并重启</button>
     </div>
+    <p class="flow-state" id="deviceState" aria-live="polite"></p>
     <h2>操作提示</h2>
     <ul class="tips">
       <li>点击图标打开应用，左上角 ‹ 返回</li>
             <li>屏幕底部横条点击 = Home；键盘 <kbd>H</kbd> / <kbd>Esc</kbd></li>
-      <li>激活：选择语言 → 创建真实钱包或连接 INJ Pass → 加密备份。板载 Wi-Fi/BLE 与 PIN 锁仍待移植。</li><li>主屏每页三行两列，共三页。左右滑动或点击页码圆点；第三页进入 Settings。</li>
+      <li>激活：选择语言 → 创建真实钱包或连接 INJ Pass → 加密备份。已有钱包启动后进入锁屏；浏览器设备 PIN 与钱包密码分开。板载 Wi-Fi/BLE 和 PIN 尚待移植。</li><li>主屏每页三行两列，共三页。左右滑动或点击页码圆点；第三页进入 Settings。</li>
       <li>激活中的麦克风采样需你授权；浏览器不能关闭开发板无线电或进入真正冷模式。</li>
       <li><kbd>L</kbd> 切换白/深色</li>
     </ul>

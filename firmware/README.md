@@ -4,7 +4,7 @@ Native LVGL 9 offline UI prototype for the user's T5-BOARD_V102 and T5-BOARD-355
 
 ## Implemented
 
-- Black startup screen, glass prism, larger INJ Pass wordmark, Powered by Injective line and silver progress bar. The supplied Ocean logo retains its original colors and aspect ratio; native artwork is rasterized once at 132 × 26 pixels.
+- Black startup screen, glass prism, larger INJ Pass wordmark, Powered by Injective line and silver progress bar. The supplied white PNG logo retains its original colors and aspect ratio; native artwork is rasterized once at 112 × 22 pixels.
 - Dark wallpaper and app colors by default for a fresh configuration; saved wallpaper choices remain respected.
 - Three centered pages with a 3-row × 2-column grid of 88-pixel icons per page; touchscreen paging. The last page contains four icons.
 - Native long-press dragging and cross-page dragging after holding at an edge.
@@ -80,4 +80,6 @@ The host test alone injects a public test-vector account, checks all three pages
 
 To regenerate the native icons after editing original `ui-v6` artwork: `npm ci --prefix firmware/tools --ignore-scripts`, then `node firmware/tools/export_home_art.cjs`.
 
-Brand assets: the user-supplied Injective SVG is kept in `ui-v6/assets/injective-ocean-original.svg`; `export_injective_brand.cjs` checks its visible bounds, trims excess transparent margin without clipping artwork, and creates both the browser SVG and native image. Run `node firmware/tools/export_injective_brand.cjs` from a prepared checkout to regenerate.
+Brand assets: the current user-supplied white PNG is in `ui-v6/assets/injective-white.png`; `export_injective_brand.cjs` preserves its full artwork and aspect ratio and creates the native 112 × 22 image. Run `node firmware/tools/export_injective_brand.cjs` to regenerate. Earlier Ocean assets remain available as references.
+
+The browser now has activation/locked/unlocked state routing and a device PIN UI gate. These wallet and PIN functions are **not implemented in this C UI prototype**; the native source change in this update is startup branding only. USB cable imagery in the browser does not represent a connected native pairing transport.

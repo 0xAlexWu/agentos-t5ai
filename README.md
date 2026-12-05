@@ -22,6 +22,14 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory ui-v6
 
 **没有生成、发布或烧录新版设备固件。** 板载钱包/麦克风/Wi-Fi/BLE 尚待集成；完整 SDK 和工具链未恢复，本机可用空间不足。详细状态见 [`firmware/RELEASE_STATUS.md`](firmware/RELEASE_STATUS.md)。
 
+## 激活与锁屏
+
+模拟器将未激活、已激活但锁定、已解锁区分为三个状态。激活页只有 Create Wallet / Connect INJ Pass；本地已有加密钱包就视为已激活。旧钱包首次使用原钱包密码验证后设置六位设备 PIN，之后重启进入 PIN 锁屏。Flow 新增 Lock Screen，Home 和主界面 URL 都经过状态检查。
+
+设备 PIN 使用随机盐和 PBKDF2 校验，只解锁浏览器界面；钱包恢复词仍由原钱包密码和 AES-GCM 保护。此浏览器锁不等同于硬件安全存储或防篡改。Connect INJ Pass 先显示数据线示意，再由用户主动打开真实网页授权；原生 USB 数据线配对仍待集成。
+
+开机已使用新提供的白色 Injective PNG，按比例缩至 112 × 22 像素。原生固件更新了该开机资源；浏览器激活、钱包和 PIN 流程尚未移植到 C 固件。
+
 ## 换电脑继续编译
 
 推荐 Ubuntu 22.04/24.04，或 macOS；Windows 可在 WSL2 下编译，实际烧录使用 Windows 官方串口工具。建议准备至少 **10 GB 可用空间**。仓库与 SDK 所在路径应只含英文字母、数字、下划线或连字符，不要使用中文和空格。

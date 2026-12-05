@@ -492,9 +492,9 @@ static void start_ui(void)
     lv_obj_t *prism=lv_image_create(lv_screen_active());lv_image_set_src(prism,&agentos_prism);lv_obj_set_pos(prism,95,112);
     lv_obj_t *brand=label(lv_screen_active(),"INJ Pass",0,253,320,&lv_font_montserrat_28);lv_obj_set_style_text_align(brand,LV_TEXT_ALIGN_CENTER,0);
     lv_obj_t *starting=label(lv_screen_active(),"AgentOS is starting...",0,354,320,&lv_font_montserrat_12);lv_obj_set_style_text_align(starting,LV_TEXT_ALIGN_CENTER,0);
-    lv_obj_t *powered=label(lv_screen_active(),"Powered by",55,310,76,&lv_font_montserrat_12);
+    lv_obj_t *powered=label(lv_screen_active(),"Powered by",62,309,76,&lv_font_montserrat_12);
     lv_obj_set_style_text_color(powered,lv_color_hex(0xb8bbc3),0);
-    lv_obj_t *injective=lv_image_create(lv_screen_active());lv_image_set_src(injective,&agentos_injective_brand);lv_obj_set_pos(injective,133,304);
+    lv_obj_t *injective=lv_image_create(lv_screen_active());lv_image_set_src(injective,&agentos_injective_brand);lv_obj_set_pos(injective,147,305);
     boot_label=label(lv_screen_active(),"Initializing system",28,396,240,&lv_font_montserrat_12);
     boot_percent=label(lv_screen_active(),"0%",264,396,45,&lv_font_montserrat_12);
     boot_bar=lv_bar_create(lv_screen_active());lv_obj_set_pos(boot_bar,28,421);lv_obj_set_size(boot_bar,264,4);

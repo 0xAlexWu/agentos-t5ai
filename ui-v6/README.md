@@ -8,7 +8,7 @@ Based on the user-supplied `INJPass-UI-Preview-v6.zip`. Original preview notes a
 python3 -m http.server 8765 --bind 127.0.0.1 --directory ui-v6
 ```
 
-Open http://127.0.0.1:8765/ for activation, or `/?screen=home&scale=1&theme=light` to inspect the home design. This server must remain localhost-only. Serve over HTTPS before any deployment beyond localhost.
+Open http://127.0.0.1:8765/ to start: new devices enter activation and existing wallets enter the lock screen. `/?screen=home&scale=1` also respects that lock; `/?screen=lock&scale=1` opens the lock flow. This server must remain localhost-only. Serve over HTTPS before any deployment beyond localhost.
 
 ## Implemented in the browser
 
@@ -46,4 +46,17 @@ No v6.1 device binary or GitHub firmware release has been produced, and no devic
 - Receive displays INJ initially, with one 192-pixel QR code and one address. Show EVM switches both to EVM and becomes Show INJ, which switches back. Both address formats use the active wallet's same 20 bytes; QR codes are generated locally. The former Copy buttons are removed; the address remains selectable.
 - `npm run build:receive --prefix ui-v6` rebuilds the checked-in QR/address helper. `npm test --prefix ui-v6` independently decodes both QR payloads as well as checking wallet encryption/derivation.
 
-Startup branding: dark is the default theme when no preference is saved; manual light/dark choices persist. The larger INJ Pass title is followed by Powered by and the supplied Injective Ocean wordmark, fitted proportionally after checking transparent bounds.
+Startup branding: dark is the default theme when no preference is saved; manual light/dark choices persist. The larger INJ Pass title is followed by Powered by and the supplied white Injective PNG, fitted proportionally at 112 pixels wide.
+
+## Activation and lock lifecycle
+
+- Unactivated devices offer Create Wallet and Connect INJ Pass only. The latter opens a cable illustration first; the user must then explicitly request real INJ Pass web authorization. The illustration does not represent an implemented USB transport.
+- An existing encrypted wallet is activated even if an old activation flag is absent. Existing wallet data is never overwritten or deleted by Flow controls.
+- Legacy wallets without a PIN first verify their original wallet password, then enroll a six-digit device PIN. New-wallet backup and successful INJ Pass activation also lead to PIN enrollment.
+- Reload/Boot locks the session. Flow → Lock Screen and Settings → Lock Device lock it immediately. Home, direct Home URLs and application entry points check session state.
+- Device PIN verification uses WebCrypto PBKDF2-SHA256, 600,000 iterations, a fresh 16-byte salt and a verifier bound to the wallet address. After five incorrect attempts, a persisted cooldown applies and increases with repeated failures. Changing/resetting a local PIN requires the wallet password; paired wallets require INJ Pass reauthorization.
+- The PIN is a **browser UI gate**, not an alternative key-encryption password. No recovery phrase is decrypted by a PIN. The original AES-GCM wallet record is unchanged. Browser storage and cooldowns can be modified by the local browser operator, so this is not tamper-resistant hardware authentication.
+- Successful unlock is kept in memory only. Public pair metadata persists; external authorization must be renewed after a locked linked-only session is unlocked.
+- The white user-supplied PNG is used on Boot at 112 logical pixels wide. The previous Ocean asset remains in the repository for reference.
+
+`npm test --prefix ui-v6` covers actual production routing, wrong/correct PINs, persisted cooldowns, account binding, canceled unlock races, restart locking and preservation of encrypted wallet data. Tests use disposable public fixtures and do not configure the user's PIN.
