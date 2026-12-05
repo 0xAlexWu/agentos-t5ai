@@ -29,7 +29,7 @@
   </section>
   <aside class="panel">
     <h1><img src="assets/logo.svg" alt="">INJ Pass <b>OS</b></h1>
-    <p class="sub">白色水滴背景 · 本地钱包开发预览 · T5AI-Board 3.5″ LCD</p>
+    <p class="sub">AgentOS · T5AI-Board · 3.5″ LCD</p>
 
     <h2>外观 Appearance</h2>
     <div class="seg" id="segTheme"><button data-theme-set="light" class="on">白色 Light</button><button data-theme-set="dark">深色 Dark</button></div>
@@ -37,6 +37,8 @@
     <h2>缩放 Scale <small>（1× = 真实 320×480 像素）</small></h2>
     <div class="seg" id="segScale"><button data-scale="1">1×</button><button data-scale="1.5">1.5×</button><button data-scale="2" class="on">2×</button><button data-scale="fit">Fit</button></div>
 
+    <h2>模式 Mode</h2>
+    <div class="runtime-modes"><a href="?mode=preview&screen=home&scale=1" data-mode="preview">UI Preview</a><a href="?mode=live&scale=1" data-mode="live">Wallet Mode</a></div>
     <h2>流程 Flow</h2>
     <div class="btns">
       <button id="bReplay">▶ 重播开机 Boot</button>
@@ -47,18 +49,18 @@
     </div>
     <p class="flow-state" id="deviceState" aria-live="polite"></p>
     <h2>操作提示</h2>
-    <ul class="tips">
+    <ul class="tips" id="runtimeTips">
       <li>点击图标打开应用，左上角 ‹ 返回</li>
             <li>屏幕底部横条点击 = Home；键盘 <kbd>H</kbd> / <kbd>Esc</kbd></li>
       <li>激活：选择语言 → 创建真实钱包或连接 INJ Pass → 加密备份。已有钱包启动后进入锁屏；浏览器设备 PIN 与钱包密码分开。板载 Wi-Fi/BLE 和 PIN 尚待移植。</li><li>主屏每页三行两列，共三页。左右滑动或点击页码圆点；第三页进入 Settings。</li>
       <li>激活中的麦克风采样需你授权；浏览器不能关闭开发板无线电或进入真正冷模式。</li>
       <li><kbd>L</kbd> 切换白/深色</li>
     </ul>
-    <p class="note">开发预览：激活可生成真实钱包和加密备份。Wi-Fi/BLE 需真机驱动；部分应用仍为演示。</p>
+    <p class="note" id="runtimeNote">开发预览：激活可生成真实钱包和加密备份。Wi-Fi/BLE 需真机驱动；部分应用仍为演示。</p>
   </aside>
 </main>
 <script src="js/icons.js"></script>
 <script src="js/app.js"></script>
-<script type="module" src="js/real-wallet.mjs"></script>
+<script type="module" src="js/runtime.mjs"></script>
 </body>
 </html>

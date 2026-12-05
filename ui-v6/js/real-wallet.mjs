@@ -1,3 +1,4 @@
+import {activationCards,cableArtwork} from './shared-ui.mjs';
 import {addressQr,receiveAddresses} from './receive-lib.mjs';
 import {PIN_KEY,ATTEMPTS_KEY,createPinRecord,checkDevicePin,devicePhase} from './device-lock.mjs';
 import {STORAGE_KEY} from './wallet-lib.mjs';
@@ -55,7 +56,7 @@ async function connectAuthorized(){
  connectedWallet=w;if(!hasLocal()){pairedRecord={address:w.address};localStorage.setItem(PAIRED_KEY,JSON.stringify(pairedRecord));}syncState();return w;
  }finally{connectingRemote=false;}
 }
-function connectPage(pinVerified=false){return api.axPage({cls:'connect-stage',step:3,icon:'pair',title:'Connect INJ Pass',sub:'Connect and approve in your INJ Pass wallet.',btn:'Open INJ Pass',body:`<div class="cable-link"><div class="cable-device"><img src="assets/logo.svg" alt="AgentOS"><small>AgentOS</small></div><svg class="cable-wire" viewBox="0 0 110 90" aria-hidden="true"><defs><linearGradient id="cableMetal"><stop stop-color="#eef0f5"/><stop offset=".5" stop-color="#717b90"/><stop offset="1" stop-color="#d9deeb"/></linearGradient></defs><path d="M4 30h12c30 0 12 37 42 37h13c19 0 8-37 29-37h6" fill="none" stroke="#050608" stroke-width="9"/><path d="M4 29h12c30 0 12 37 42 37h13c19 0 8-37 29-37h6" fill="none" stroke="url(#cableMetal)" stroke-width="5"/><rect x="1" y="23" width="12" height="13" rx="3" fill="url(#cableMetal)"/><rect x="97" y="23" width="12" height="13" rx="3" fill="url(#cableMetal)"/></svg><div class="cable-phone"><img src="assets/logo.svg" alt="INJ Pass"><small>INJ Pass</small></div></div><p class="wallet-note">In this preview, INJ Pass opens for secure web authorization. USB cable pairing requires device integration.</p><p class="wallet-error" role="alert"></p>`,mount(p){$('#axGo',p).onclick=async()=>{
+function connectPage(pinVerified=false){return api.axPage({cls:'connect-stage',step:3,icon:'pair',title:'Connect INJ Pass',sub:'Connect and approve in your INJ Pass wallet.',btn:'Open INJ Pass',body:`${cableArtwork()}<p class="wallet-note">In wallet mode, INJ Pass opens for secure web authorization. USB cable pairing requires device integration.</p><p class="wallet-error" role="alert"></p>`,mount(p){$('#axGo',p).onclick=async()=>{
  const b=$('#axGo',p);if(b.disabled)return;b.disabled=true;b.textContent='Waiting for INJ Pass…';
  try{await connectAuthorized();if(!onTop(p))return;if(pinVerified&&savedPin())enterHome();else api.push(pinSetupPage());}catch(e){error(p,e);}finally{b.disabled=false;b.textContent='Open INJ Pass';}
  };}});}
@@ -71,7 +72,7 @@ INJ.routeAfterBoot=()=>{syncState();activated()?INJ.showLock():rawSetup();};
 
 INJ.realSetupPage=function(){
  const already=activated();
- return api.axPage({step:2,icon:'keypad',title:'Activate AgentOS',sub:'Create a new wallet or connect your INJ Pass.',btn:null,body:`<div class="wallet-options activation-options"><button id="wallet-new" ${already?'disabled':''}><div class="option-art">＋</div><b>Create Wallet</b><small>A new wallet, encrypted on this device</small><span>›</span></button><button id="wallet-link" ${already?'disabled':''}><div class="option-art">↔</div><b>Connect INJ Pass</b><small>Link your existing INJ Pass wallet</small><span>›</span></button></div>${already?'<p class="wallet-note">This device is already activated. Open Lock Screen in Flow to unlock it.</p>':''}<p class="wallet-error" role="alert"></p>`,mount(p){$('#wallet-new',p).onclick=()=>{if(!activated())api.push(createPage());};$('#wallet-link',p).onclick=()=>{if(!activated())api.push(connectPage());};}});
+ return api.axPage({step:2,icon:'keypad',title:'Activate AgentOS',sub:'Create a new wallet or connect your INJ Pass.',btn:null,body:`${activationCards(already)}<p class="wallet-error" role="alert"></p>`,mount(p){$('#wallet-new',p).onclick=()=>{if(!activated())api.push(createPage());};$('#wallet-link',p).onclick=()=>{if(!activated())api.push(connectPage());};}});
 };
 async function microphoneSample(){
  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});let ctx;

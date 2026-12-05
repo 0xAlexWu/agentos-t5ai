@@ -1,3 +1,4 @@
+import {activationCards,cableArtwork} from '../js/shared-ui.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,7 +14,7 @@ function load({wallet,pin,paired,search='?screen=home'}={}){
  const INJ={state:{},showHome:()=>seen.home++,showSetup:()=>seen.setup++,boot:()=>{},openApp:()=>seen.opened++,setupAPI:{axPage:o=>o,show:p=>seen.page=p,push:p=>seen.page=p},registerApp:()=>{}};
  class Connector{disconnect(){}onDisconnect(){}connect(){seen.connects++;throw Error('Do not auto-authorize.');}}
  const window={INJ};
- const sandbox={window,document:{querySelector:s=>s==='#deviceState'?badge:s==='#boot'?{style:{display:'flex'}}:null},localStorage:storage,location:{search,origin:'http://localhost'},URLSearchParams,STORAGE_KEY,PIN_KEY,ATTEMPTS_KEY:PIN_KEY+'.attempts',createPinRecord,checkDevicePin,devicePhase,receiveAddresses,addressQr,InjPassConnector:Connector};
+ const sandbox={activationCards,cableArtwork,window,document:{querySelector:s=>s==='#deviceState'?badge:s==='#boot'?{style:{display:'flex'}}:null},localStorage:storage,location:{search,origin:'http://localhost'},URLSearchParams,STORAGE_KEY,PIN_KEY,ATTEMPTS_KEY:PIN_KEY+'.attempts',createPinRecord,checkDevicePin,devicePhase,receiveAddresses,addressQr,InjPassConnector:Connector};
  const source=fs.readFileSync(new URL('../js/real-wallet.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');
  vm.runInNewContext(source,sandbox);
  return {INJ,seen,storage,badge};

@@ -956,9 +956,10 @@ window.addEventListener('resize',()=>{if(INJ.state.scale==='fit')INJ.setScale('f
 
 INJ.setupAPI={axPage,push:page=>setupNav.push(page),show:page=>{
  INJ.clearTimers();if(setupNav)setupNav.clear();resetAll();showLayer('setup');setStatus(false);sbSetup(false);
- setStatus(!!page.cls?.includes('dark'));setupNav=new Nav(layers.setup);return setupNav.push(page);
+ setStatus(!!page.cls?.includes('dark'));setupNav=new Nav(layers.setup,page.onRootBack);return setupNav.push(page);
 }};
 INJ.registerApp=(id,factory)=>{APPS[id]=factory};
+INJ.decorateApps=decorate=>{for(const id of Object.keys(APPS))APPS[id]=decorate(id,APPS[id]);};
 /* init */
 injectDefs();
 

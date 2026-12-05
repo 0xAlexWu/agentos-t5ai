@@ -8,9 +8,15 @@ Based on the user-supplied `INJPass-UI-Preview-v6.zip`. Original preview notes a
 python3 -m http.server 8765 --bind 127.0.0.1 --directory ui-v6
 ```
 
-Open http://127.0.0.1:8765/ to start: new devices enter activation and existing wallets enter the lock screen. `/?screen=home&scale=1` also respects that lock; `/?screen=lock&scale=1` opens the lock flow. This server must remain localhost-only. Serve over HTTPS before any deployment beyond localhost.
+Open http://127.0.0.1:8765/ for **UI Preview**: boot leads directly to Home, without wallet creation or a PIN. `/?screen=home&scale=1` skips Boot; Flow opens activation and an illustrative lock screen. All preview data is sample data. Receive uses a public test-vector address: **do not fund it**. Send and pairing show interaction previews without signing, broadcasting or authorizing a wallet.
 
-## Implemented in the browser
+Choose **Wallet Mode** (`/?mode=live&scale=1`) for the existing real wallet implementation described below. Existing wallets still require unlocking, including on direct Home URLs. The preview adapter does not import the wallet/connector modules, read wallet/PIN storage, or request microphone, network or radio access. Appearance preferences may still persist. Switching modes does not erase or replace a wallet.
+
+Both adapters use the same screen renderer, icon layout, activation-card labels and cable artwork. The native C firmware remains a separate target and needs explicit porting/build verification; browser mode detection does not bypass native activation.
+
+This server must remain localhost-only. Serve over HTTPS before any deployment beyond localhost.
+
+## Implemented in browser Wallet Mode
 
 - Original static white water-drop background inspired by iOS 5. Native opaque RGB565 artwork is generated alongside the PNG by `firmware/tools/make_droplet_wallpaper.py`.
 - Real 256-bit random entropy from Web Crypto, BIP39 24 words, BIP32 `m/44'/60'/0'/0/0`, secp256k1, EIP-55 EVM and matching `inj` Bech32 addresses. This matches the path in INJ Pass / Injective SDK source.
@@ -48,7 +54,7 @@ No v6.1 device binary or GitHub firmware release has been produced, and no devic
 
 Startup branding: dark is the default theme when no preference is saved; manual light/dark choices persist. The larger INJ Pass title is followed by Powered by and the supplied white Injective PNG, fitted proportionally at 112 pixels wide.
 
-## Activation and lock lifecycle
+## Wallet Mode activation and lock lifecycle
 
 - Unactivated devices offer Create Wallet and Connect INJ Pass only. The latter opens a cable illustration first; the user must then explicitly request real INJ Pass web authorization. The illustration does not represent an implemented USB transport.
 - An existing encrypted wallet is activated even if an old activation flag is absent. Existing wallet data is never overwritten or deleted by Flow controls.

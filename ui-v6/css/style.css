@@ -589,3 +589,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .lock-content .pin-entry{height:30px;margin:5px auto;padding:1px 4px 1px 16px}
 .lock-keypad{grid-template-columns:repeat(3,48px);gap:5px 18px;margin:8px auto}.lock-keypad button{width:48px;height:40px;font-size:18px}
 .lock-unlock{height:36px!important;min-height:36px;padding:6px 12px!important;font-size:13px!important}.lock-recover{margin-top:8px}
+
+/* Browser-only mode controls, outside the device's shared screen layout. */
+.runtime-modes{display:flex;gap:8px}.runtime-modes a{flex:1;text-align:center;padding:10px 8px;border:1px solid #3b4457;border-radius:9px;color:#aab6cc;text-decoration:none;font-size:13px}.runtime-modes a[aria-current="true"]{background:#263d60;color:#fff;border-color:#5681b9}
+.preview-label{text-align:center;color:var(--fg2);font-size:10px;letter-spacing:.3px;margin:6px 0 2px;line-height:14px}
+.preview-setup-art{text-align:center;font-size:70px;color:#a3b9df;margin:22px 0}.preview-pin{text-align:center;letter-spacing:5px;font-size:22px;margin:24px 0}
+.preview-network{display:flex;justify-content:space-between;width:100%;padding:18px 8px;background:transparent;border:0;border-bottom:1px solid #7774;color:inherit;font:inherit}.preview-network span{color:var(--fg2);font-size:12px}

@@ -22,7 +22,11 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory ui-v6
 
 **没有生成、发布或烧录新版设备固件。** 板载钱包/麦克风/Wi-Fi/BLE 尚待集成；完整 SDK 和工具链未恢复，本机可用空间不足。详细状态见 [`firmware/RELEASE_STATUS.md`](firmware/RELEASE_STATUS.md)。
 
-## 激活与锁屏
+## 浏览器 UI 预览与钱包模式
+
+浏览器默认使用 **UI Preview**，开机直接进入主屏。可查看收款 INJ/EVM 二维码切换、发送确认、配对、激活与示例锁屏，无需创建钱包或输入 PIN。示例数据不会读取已有钱包/PIN、请求授权或发送交易；测试收款地址请勿转账。右侧 Wallet Mode（`?mode=live`）进入真实钱包模式，继续保留加密钱包和锁屏校验。切换模式不会清除钱包。两种模式共用界面渲染、激活卡片文案和配对示意资源；原生固件仍需单独移植编译。
+
+## 钱包模式的激活与锁屏
 
 模拟器将未激活、已激活但锁定、已解锁区分为三个状态。激活页只有 Create Wallet / Connect INJ Pass；本地已有加密钱包就视为已激活。旧钱包首次使用原钱包密码验证后设置六位设备 PIN，之后重启进入 PIN 锁屏。Flow 新增 Lock Screen，Home 和主界面 URL 都经过状态检查。
 
