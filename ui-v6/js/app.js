@@ -518,6 +518,9 @@ function appBtn(id,badge){return `<button class="app" data-app="${id}" aria-labe
 const HOME_SLOTS=6,HOME_PAGES=Math.ceil(GRID.length/HOME_SLOTS);
 const homePages=()=>Array.from({length:HOME_PAGES},(_,i)=>i);
 let homePage=0,swipeStart=null,suppressClickUntil=0;
+try{const saved=JSON.parse(store.get('iconOrder')||'null');if(Array.isArray(saved)&&saved.length===GRID.length&&new Set(saved).size===GRID.length&&saved.every(id=>GRID.includes(id)))GRID.splice(0,GRID.length,...saved);}catch{}
+function renderHomeIcons(){for(const [index,grid] of $$('.home-page .grid',layers.home).entries())grid.innerHTML=GRID.slice(index*HOME_SLOTS,(index+1)*HOME_SLOTS).map(id=>appBtn(id,0)).join('');$$('.app',layers.home).forEach(b=>{b.style.opacity=1;b.style.transform='none';});}
+const homeSort=window.attachHomeSort({root:layers.home,screen,order:GRID,render:renderHomeIcons,page:()=>homePage,setPage:setHomePage,pageCount:HOME_PAGES,save:()=>store.set('iconOrder',JSON.stringify(GRID)),scale:scaleNow});
 function setHomePage(next){
  homePage=Math.max(0,Math.min(HOME_PAGES-1,next));
  const track=$('#homePages');if(!track)return;
@@ -527,13 +530,13 @@ function setHomePage(next){
 }
 INJ.showHome=function(animate){
  if(!INJ.realWalletReady){INJ.pendingHome=true;showLayer('boot');layers.boot.innerHTML='<div class="b-word">Loading AgentOS…</div>';return;}
- INJ.clearTimers();sbSetup(false);showLayer('home');layers.app.innerHTML='';layers.app.classList.remove('on');layers.home.classList.remove('away');setStatus(false);appNav=null;INJ.homeShownAt=performance.now();
+ homeSort.reset();INJ.clearTimers();sbSetup(false);showLayer('home');layers.app.innerHTML='';layers.app.classList.remove('on');layers.home.classList.remove('away');setStatus(false);appNav=null;INJ.homeShownAt=performance.now();
  layers.home.innerHTML=`<div class="wall"><i></i><i></i><i></i></div><div class="home-viewport"><div id="homePages">${homePages().map(p=>`<div class="home-page" role="group" aria-label="Home page ${p+1}"><div class="grid">${GRID.slice(p*HOME_SLOTS,(p+1)*HOME_SLOTS).map(id=>appBtn(id,0)).join('')}</div></div>`).join('')}</div></div><nav class="home-pagination" aria-label="Home pages">${homePages().map(p=>`<button class="home-page-dot" data-page="${p}" aria-label="Home page ${p+1}"></button>`).join('')}</nav>`;
  layers.home.classList.remove('home-in');$$('.app',layers.home).forEach(a=>{a.style.opacity=1;a.style.transform='none'});setHomePage(homePage);
 };
 layers.home.addEventListener('click',e=>{if(performance.now()<suppressClickUntil)return;const dot=e.target.closest('[data-page]');if(dot){setHomePage(Number(dot.dataset.page));return;}const a=e.target.closest('[data-app]');if(a)INJ.openApp(a.dataset.app,a);});
 layers.home.addEventListener('pointerdown',e=>{if(e.isPrimary)swipeStart={x:e.clientX,y:e.clientY};});
-layers.home.addEventListener('pointerup',e=>{if(!swipeStart)return;const dx=(e.clientX-swipeStart.x)/scaleNow(),dy=(e.clientY-swipeStart.y)/scaleNow();swipeStart=null;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.3){suppressClickUntil=performance.now()+400;setHomePage(homePage+(dx<0?1:-1));}});
+layers.home.addEventListener('pointerup',e=>{if(homeSort.active){swipeStart=null;return;}if(!swipeStart)return;const dx=(e.clientX-swipeStart.x)/scaleNow(),dy=(e.clientY-swipeStart.y)/scaleNow();swipeStart=null;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.3){suppressClickUntil=performance.now()+400;setHomePage(homePage+(dx<0?1:-1));}});
 layers.home.addEventListener('pointercancel',()=>{swipeStart=null;});
 layers.home.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setHomePage(homePage+(e.key==='ArrowRight'?1:-1));$('.home-page-dot.active')?.focus();}});
 
@@ -936,7 +939,7 @@ function sendConfirm(to,amt){
      INJ.later(()=>{$('#cBody',p).innerHTML=`<div class="center" style="padding-top:14px"><div class="bigcheck" style="width:64px;height:64px"><svg viewBox="0 0 40 40" style="width:30px"><path d="M9 21l8 8 15-17"/></svg></div><div style="font-weight:600;margin-top:12px">Signed &amp; Sent</div><div style="font-size:12px;color:var(--fg2);margin-top:2px">Tx 8F2A…91C0 · confirmed in 1 block</div></div><div style="padding:22px 16px"><button class="btn" id="cDone">Done</button></div>`;$('#cDone',p).onclick=()=>INJ.closeApp()},1700)}}};
 }
 /* ================= misc / wiring ================= */
-function resetAll(){if(setupNav)setupNav.clear();layers.app.innerHTML='';layers.app.classList.remove('on');layers.home.innerHTML='';layers.home.classList.remove('away');layers.setup.innerHTML='';layers.setup.style.opacity='';$('#alerts').innerHTML='';screen.style.filter='';appNav=null;layers.boot.innerHTML=''}
+function resetAll(){homeSort.reset();if(setupNav)setupNav.clear();layers.app.innerHTML='';layers.app.classList.remove('on');layers.home.innerHTML='';layers.home.classList.remove('away');layers.setup.innerHTML='';layers.setup.style.opacity='';$('#alerts').innerHTML='';screen.style.filter='';appNav=null;layers.boot.innerHTML=''}
 INJ.goHome=function(){
   if(layers.boot.style.display==='block'||layers.setup.style.display==='block')return;
   if(appNav)INJ.closeApp();

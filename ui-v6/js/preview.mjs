@@ -28,7 +28,7 @@ for(const [id,[title,detail,button]] of Object.entries(demos))INJ.registerApp(id
 INJ.registerApp('network',()=>page('Network','<h2>Wi-Fi & Bluetooth</h2><p class="wallet-note">Sample devices. Browser preview does not scan or control radios.</p><button class="preview-network" id="demo-wifi">Wi-Fi <span>Ninjas Studio ›</span></button><button class="preview-network" id="demo-bt">Bluetooth <span>INJ Pass Phone ›</span></button>',p=>{for(const [id,title] of [['wifi','Wi-Fi'],['bt','Bluetooth']])$('#demo-'+id,p).onclick=()=>api.show(stage(title,'Sample connection settings.','<p class="wallet-note">Example connection only. Native device drivers are required on hardware.</p>','Back to Home',done));}));
 INJ.registerApp('security',()=>page('Security','<h2>Device protection</h2><p>Device PIN · Example enabled</p><p class="wallet-note">Preview only. Your actual wallet and PIN remain untouched.</p><button class="btn" id="demo-lock">Lock Device</button>',p=>{$('#demo-lock',p).onclick=()=>INJ.showLock();}));
 $('#deviceState').textContent='UI Preview · sample data · no real wallet operations';
-$('#runtimeTips').innerHTML='<li>浏览器默认展示 UI，无需创建钱包或输入 PIN。</li><li>Flow 可直接查看开机、激活、主屏和示例锁屏。</li><li>左右滑动翻页；长按图标排序。Settings 可切换外观。</li><li>收款码为公开测试地址，请勿转入资金。发送和配对仅演示交互。</li><li>Wallet Mode 保留真实钱包激活与解锁检查。</li>';
+$('#runtimeTips').innerHTML='<li>浏览器默认展示 UI，无需创建钱包或输入 PIN。</li><li>Flow 可直接查看开机、激活、主屏和示例锁屏。</li><li>左右滑动翻页；长按图标约半秒后拖动排序，边缘停留可跨页，点 Done 完成。Settings 可切换外观。</li><li>收款码为公开测试地址，请勿转入资金。发送和配对仅演示交互。</li><li>Wallet Mode 保留真实钱包激活与解锁检查。</li>';
 $('#runtimeNote').textContent='UI Preview 使用示例数据，不读取钱包或 PIN，不请求麦克风、无线扫描或链上服务。固件仍需单独编译与硬件集成。';
 const initial=new URLSearchParams(location.search).get('screen');
 if(initial==='setup')INJ.showSetup();

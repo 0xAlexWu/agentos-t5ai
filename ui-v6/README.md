@@ -66,3 +66,9 @@ Startup branding: dark is the default theme when no preference is saved; manual 
 - The white user-supplied PNG is used on Boot at 112 logical pixels wide. The previous Ocean asset remains in the repository for reference.
 
 `npm test --prefix ui-v6` covers actual production routing, wrong/correct PINs, persisted cooldowns, account binding, canceled unlock races, restart locking and preservation of encrypted wallet data. Tests use disposable public fixtures and do not configure the user's PIN.
+
+## Icon editing
+
+Send retains its envelope artwork and now carries an embossed orange outgoing arrow, paired with Receive's green incoming arrow. The native 88-pixel icon asset is regenerated from the same SVG source.
+
+In the browser, hold an icon for 450 ms to lift it, then drag onto another slot. Release to save the order. Hold near the left/right screen edge for 600 ms to change pages while dragging. Tap Done to leave edit mode. Short swipes still change pages without sorting; canceled drags restore their original order. Sorting uses the mouse or touch pointer and persists only the public icon order. Keyboard alternative: focus an icon, press Space to enter editing, arrows to move it, then Escape or Done to finish. Native LVGL already has its own long-press sorting handler; no new device binary has been flashed.

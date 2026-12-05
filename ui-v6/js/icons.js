@@ -54,6 +54,7 @@ const DEFS=[
   lin('k-chrome',[[0,'#ffffff'],[.3,'#c2c8d2'],[.55,'#6a707c'],[.78,'#c8ced8'],[1,'#f4f6fa']],0,0,1,1),
   lin('k-chrome-v',[[0,'#fff'],[.35,'#cdd2db'],[.6,'#7b818d'],[1,'#d9dde4']],0,0,0,1),
   lin('k-card',[[0,'#fbfcfe'],[.5,'#d2d8e2'],[1,'#9aa3b4']],0,0,1,1),
+  lin('k-orange-arrow',[[0,'#ffd391'],[.45,'#ff9b2f'],[1,'#df5a08']]),
   lin('k-green-arrow',[[0,'#8ef0a8'],[1,'#13914b']]),
   lin('k-hilite',[[0,'#fff',.55],[1,'#fff',0]],0,0,1,1),
   /* patterns */
@@ -140,6 +141,7 @@ I.send=
    +`<path d="M9.4 17.4L30 33.4 50.6 17.4Z" fill="url(#k-flap)" stroke="#a89668" stroke-opacity=".7" stroke-width=".55" stroke-linejoin="round" filter="url(#k-sh-s)"/>`
    +`<path d="M12 19.6L30 33 40 25" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".8" stroke-linecap="round"/>`
    +seal(30,33,6.2))
+ +`<g filter="url(#k-sh)" aria-label="Outgoing arrow"><path d="M38 34V22H32L41 12L50 22H44V34Z" fill="url(#k-orange-arrow)" stroke="#984006" stroke-width=".65" stroke-linejoin="round"/><path d="M35 21L41 14L47 21M39.3 23V31.5" fill="none" stroke="#fff3d2" stroke-opacity=".8" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"/></g>`
  ;
 
 I.receive=
