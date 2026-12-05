@@ -6,6 +6,7 @@ void lvMsgHandle(void) {}
 void lvMsgEventReg(lv_obj_t *obj,lv_event_code_t code) {(void)obj;(void)code;}
 void lvMsgEventDel(lv_obj_t *obj) {(void)obj;}
 static uint32_t host_tick;
+static unsigned flush_count;
 static lv_point_t pointer;
 static bool pressed;
 static void read_pointer(lv_indev_t *input,lv_indev_data_t *data){(void)input;data->point=pointer;data->state=pressed?LV_INDEV_STATE_PRESSED:LV_INDEV_STATE_RELEASED;}
@@ -13,7 +14,7 @@ static uint32_t ticks(void){return host_tick;}
 static uint8_t framebuffer[320*480*4];
 static void flush(lv_display_t *display,const lv_area_t *area,uint8_t *pixels)
 {
-    (void)area;
+    (void)area;flush_count++;
     if(pixels!=framebuffer) memcpy(framebuffer,pixels,sizeof(framebuffer));
     lv_display_flush_ready(display);
 }
@@ -38,6 +39,13 @@ int main(void)
     lv_indev_t *input=lv_indev_create();lv_indev_set_type(input,LV_INDEV_TYPE_POINTER);lv_indev_set_read_cb(input,read_pointer);lv_indev_set_display(input,display);
     agentos_defaults(&prefs);start_ui();advance(400);snapshot("boot");
     advance(4000);assert(home&&apps_view);for(unsigned i=0;i<2;i++){lv_area_t a;lv_obj_get_coords(page_tiles[i],&a);printf("tile %u (%d,%d)-(%d,%d), x=%d scroll=%d\n",i,(int)a.x1,(int)a.y1,(int)a.x2,(int)a.y2,(int)lv_obj_get_x(page_tiles[i]),(int)lv_obj_get_scroll_x(tiles));}snapshot("home");
+    prefs.wallpaper=1;apply_background();assert(lv_obj_has_flag(home_wallpaper,LV_OBJ_FLAG_HIDDEN));
+    prefs.wallpaper=0;apply_background();assert(!lv_obj_has_flag(home_wallpaper,LV_OBJ_FLAG_HIDDEN));
+    advance(100);
+    unsigned idle_start=flush_count;
+    for(unsigned i=0;i<100;i++){host_tick+=10;lv_timer_handler();}
+    assert(flush_count==idle_start);
+    puts("PASS: idle home has zero redraws over 1 simulated second.");
     set_page(1);advance(100);snapshot("page2");
     open_app(11);advance(100);snapshot("settings");
     open_app(0);advance(100);snapshot("wallet");

@@ -15,3 +15,5 @@ extern const lv_image_dsc_t agentos_settings;
 extern const lv_image_dsc_t agentos_prism;
 extern const lv_image_dsc_t agentos_ninja;
 extern const lv_image_dsc_t *const agentos_icons[12];
+
+extern const lv_image_dsc_t agentos_waterdrops;

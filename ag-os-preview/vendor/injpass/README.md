@@ -1,0 +1,1 @@
+Connector source copied from the user-supplied INJ Pass frontend archive, packages/injpass-connector/src. Browser JS is generated with Node.js stripTypeScriptTypes (mode transform). This does not change INJ Pass server permissions or register this origin.

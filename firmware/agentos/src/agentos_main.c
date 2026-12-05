@@ -13,6 +13,7 @@
 static THREAD_HANDLE app_thread;
 static agentos_preferences_t prefs;
 static bool kv_ready;
+static lv_obj_t *home_wallpaper;
 static lv_obj_t *home, *apps_view, *body, *title, *tiles, *page_tiles[2], *dots[2], *done, *edit_hint;
 static lv_obj_t *ghost, *icon_buttons[12], *wallpaper_buttons[7];
 static lv_obj_t *boot_bar, *boot_label, *boot_percent, *amount_input, *address_input, *keyboard;
@@ -20,8 +21,8 @@ static unsigned page, progress;
 static bool editing, dragging;
 static int selected = -1, edge_direction;
 static uint32_t edge_started;
-static const uint32_t backgrounds[7] = {0x000000,0x090611,0x171321,0x0a1021,0x102037,0x29191e,0x16181b};
-static const char *const wallpaper_names[7] = {"Black","Prism","Midnight","Aurora","Ocean","Ember","Graphite"};
+static const uint32_t backgrounds[7] = {0xeff1f3,0x090611,0x171321,0x0a1021,0x102037,0x29191e,0x16181b};
+static const char *const wallpaper_names[7] = {"Waterdrops","Prism","Midnight","Aurora","Ocean","Ember","Graphite"};
 static void build_home(void);
 static void open_app(unsigned id);
 static void set_editing(bool value);
@@ -54,7 +55,7 @@ static void glass(lv_obj_t *obj)
     lv_obj_set_style_radius(obj, 12, 0);
     lv_obj_set_style_shadow_color(obj, lv_color_black(), 0);
     lv_obj_set_style_shadow_opa(obj, 90, 0);
-    lv_obj_set_style_shadow_width(obj, 10, 0);
+    lv_obj_set_style_shadow_width(obj, 0, 0); /* Static art carries depth; avoid software shadow redraw. */
 }
 static lv_obj_t *button(lv_obj_t *parent, const char *text, int x, int y, int width, lv_event_cb_t cb, void *data)
 {
@@ -91,6 +92,19 @@ static void apply_background(void)
 {
     lv_obj_set_style_bg_color(lv_screen_active(), lv_color_hex(backgrounds[prefs.wallpaper]), 0);
     lv_obj_set_style_bg_opa(lv_screen_active(), LV_OPA_COVER, 0);
+    if(home && home_wallpaper) {
+        if(prefs.wallpaper==0)lv_obj_remove_flag(home_wallpaper,LV_OBJ_FLAG_HIDDEN);
+        else lv_obj_add_flag(home_wallpaper,LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_style_text_color(home,lv_color_hex(prefs.wallpaper==0?0x20272d:0xeeeaf6),0);
+        for(unsigned i=0;i<12;i++)if(icon_buttons[i]) {
+            lv_obj_set_style_bg_color(icon_buttons[i],lv_color_hex(0x494452),0);
+            lv_obj_set_style_bg_opa(icon_buttons[i],prefs.wallpaper==0?160:0,0);
+            lv_obj_t *caption=lv_obj_get_child(icon_buttons[i],1);
+            if(caption)lv_obj_set_style_text_color(caption,lv_color_hex(prefs.wallpaper==0?0x20272d:0xeeeaf6),0);
+        }
+        for(unsigned i=0;i<2;i++)if(dots[i])lv_obj_set_style_bg_color(dots[i],lv_color_hex(prefs.wallpaper==0?0x36393f:0xffffff),0);
+    }
+
 }
 static void show_home(void)
 {
@@ -197,6 +211,11 @@ static void build_home(void)
             lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);
             lv_obj_t *caption=label(obj,agentos_names[id],-15,83,106,&lv_font_montserrat_12);
             lv_obj_set_style_text_align(caption,LV_TEXT_ALIGN_CENTER,0);
+            if(prefs.wallpaper==0) {
+                lv_obj_set_style_bg_color(obj,lv_color_hex(0x494452),0);
+                lv_obj_set_style_bg_opa(obj,160,0);
+                lv_obj_set_style_text_color(caption,lv_color_hex(0x20272d),0);
+            }
             lv_obj_add_event_cb(obj,icon_event,LV_EVENT_ALL,(void *)(uintptr_t)slot);
             icon_buttons[slot]=obj;
         }
@@ -329,15 +348,14 @@ static void open_app(unsigned id)
     }
     lv_obj_move_foreground(keyboard);
 }
-static void prism_opacity(void *obj,int32_t opacity) {lv_obj_set_style_opa(obj,(lv_opa_t)opacity,0);}
 static void create_home(void)
 {
     home=lv_obj_create(lv_screen_active());flat(home);lv_obj_set_size(home,320,480);
-    lv_obj_t *prism=lv_image_create(home);lv_image_set_src(prism,&agentos_prism);
-    lv_obj_set_pos(prism,92,205);lv_obj_set_style_opa(prism,35,0);
-    lv_anim_t pulse;lv_anim_init(&pulse);lv_anim_set_var(&pulse,prism);lv_anim_set_exec_cb(&pulse,prism_opacity);
-    lv_anim_set_values(&pulse,25,48);lv_anim_set_duration(&pulse,4000);lv_anim_set_playback_duration(&pulse,4000);
-    lv_anim_set_repeat_count(&pulse,LV_ANIM_REPEAT_INFINITE);lv_anim_start(&pulse);
+    home_wallpaper=lv_image_create(home);lv_image_set_src(home_wallpaper,&agentos_waterdrops);
+    lv_obj_set_pos(home_wallpaper,0,0);lv_obj_remove_flag(home_wallpaper,LV_OBJ_FLAG_CLICKABLE);
+    if(prefs.wallpaper!=0)lv_obj_add_flag(home_wallpaper,LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_style_text_color(home,lv_color_hex(prefs.wallpaper==0?0x20272d:0xeeeaf6),0);
+    /* No idle animation: memory capacity does not remove software blend cost. */
     label(home,"AgentOS",18,14,150,&lv_font_montserrat_12);
     label(home,"DEMO",264,14,50,&lv_font_montserrat_12);
     label(home,"Hi ninjas",24,51,180,&lv_font_montserrat_20);
@@ -357,10 +375,11 @@ static void create_home(void)
         lv_obj_t *hit=lv_button_create(home);flat(hit);lv_obj_set_pos(hit,132+p*32,432);lv_obj_set_size(hit,26,30);
         lv_obj_add_event_cb(hit,page_event,LV_EVENT_CLICKED,(void *)(uintptr_t)p);
         dots[p]=lv_obj_create(hit);flat(dots[p]);lv_obj_set_size(dots[p],5,5);lv_obj_set_style_radius(dots[p],LV_RADIUS_CIRCLE,0);
-        lv_obj_set_style_bg_color(dots[p],lv_color_white(),0);lv_obj_center(dots[p]);
+        lv_obj_set_style_bg_color(dots[p],prefs.wallpaper==0?lv_color_hex(0x36393f):lv_color_white(),0);lv_obj_center(dots[p]);
     }
     build_home();
     apps_view=lv_obj_create(lv_screen_active());flat(apps_view);lv_obj_set_size(apps_view,320,480);
+    lv_obj_set_style_bg_color(apps_view,lv_color_hex(0x0c0c10),0);lv_obj_set_style_bg_opa(apps_view,LV_OPA_COVER,0);
     button(apps_view,"Home",12,10,62,home_event,NULL);
     title=label(apps_view,"",86,21,218,&lv_font_montserrat_16);
     body=lv_obj_create(apps_view);flat(body);lv_obj_set_pos(body,20,69);lv_obj_set_size(body,280,397);
@@ -381,7 +400,7 @@ static void boot_tick(lv_timer_t *timer)
 }
 static void start_ui(void)
 {
-    lv_obj_clean(lv_screen_active());home=NULL;apps_view=NULL;done=NULL;ghost=NULL;editing=false;dragging=false;selected=-1;progress=0;
+    lv_obj_clean(lv_screen_active());home=NULL;home_wallpaper=NULL;apps_view=NULL;done=NULL;ghost=NULL;editing=false;dragging=false;selected=-1;progress=0;
     lv_obj_set_style_bg_color(lv_screen_active(),lv_color_black(),0);lv_obj_set_style_bg_opa(lv_screen_active(),255,0);
     lv_obj_set_style_text_color(lv_screen_active(),lv_color_hex(0xeeeaf6),0);
     lv_obj_set_style_text_font(lv_screen_active(),&lv_font_montserrat_14,0);

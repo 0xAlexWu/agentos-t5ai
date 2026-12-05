@@ -8,6 +8,18 @@ INJ Pass 风格的嵌入式桌面原型，目标硬件为 **T5-BOARD_V102 + T5-B
 
 ![Native LVGL home screen](firmware/validation/home.png)
 
+## 2026-12-05 开发进度
+
+新增 [`ui-v6/`](ui-v6/README.md)：基于提供的 v6 ZIP，白色水滴主屏、真实本地钱包创建、24 个恢复词和加密钱包存储；可选采集电脑麦克风作为额外输入。此钱包功能当前在浏览器中运行，尚未移植至开发板。
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1 --directory ui-v6
+```
+
+原生 C 界面新增静态 RGB565 水滴背景，移除持续背景动画和实时阴影。真实 LVGL 主机测试验证静止桌面 1 秒零重绘，并通过拖动/跨页/背景切换回归。尚未测量真机帧率。
+
+**没有生成、发布或烧录新版设备固件。** 板载钱包/麦克风/Wi-Fi/BLE 尚待集成；完整 SDK 和工具链未恢复，本机可用空间不足。详细状态见 [`firmware/RELEASE_STATUS.md`](firmware/RELEASE_STATUS.md)。
+
 ## 换电脑继续编译
 
 推荐 Ubuntu 22.04/24.04，或 macOS；Windows 可在 WSL2 下编译，实际烧录使用 Windows 官方串口工具。建议准备至少 **10 GB 可用空间**。仓库与 SDK 所在路径应只含英文字母、数字、下划线或连字符，不要使用中文和空格。
@@ -32,6 +44,12 @@ bash firmware/tools/build.sh
 成功的输出会复制到 `firmware/agentos/dist/`。脚本仅编译，**不会自动烧录或擦除开发板**。初始化和交叉编译脚本已通过语法检查；完整换机流程仍需在有足够磁盘空间的电脑上验证。
 
 如果初始化下载中断，可重跑初始化脚本。若缺少系统编译工具，按 [TuyaOpen 官方环境文档](https://docs.tuyaopen.ai/zh/docs/quick-start/enviroment-setup) 安装后重试。Windows 原生 PowerShell 的构建流程请使用官方 SDK 工具，仓库脚本使用 Bash。
+
+## 激活流程（浏览器版）
+
+新增欢迎、语言、网络状态、加密解锁、INJ Pass 钱包和 Chat 设置，完成后进入桌面。激活资料使用 AES-256-GCM 加密；这不是固件加密，也不在本地创建私钥。真实钱包授权需要 INJ Pass 部署允许当前页面的 origin。
+
+当前发送尚未打通：现有连接协议不返回签名网络，因此本地发送保持禁用，可跳转 INJ Pass 完成。Wi-Fi/BLE 仍待开发板驱动接入。上述改动尚未移植至原生 C 固件。[详细实现与限制](ag-os-preview/ACTIVATION.md)。
 
 ## 本地网页预览
 

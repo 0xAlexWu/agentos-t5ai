@@ -1,0 +1,38 @@
+# AgentOS v6.1 development preview
+
+Based on the user-supplied `INJPass-UI-Preview-v6.zip`. Original preview notes are preserved in `UPSTREAM-PREVIEW.md` and describe the original demo, not the implemented capabilities of this branch.
+
+## Run
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1 --directory ui-v6
+```
+
+Open http://127.0.0.1:8765/ for activation, or `/?screen=home&scale=1&theme=light` to inspect the home design. This server must remain localhost-only. Serve over HTTPS before any deployment beyond localhost.
+
+## Implemented in the browser
+
+- Original static white water-drop background inspired by iOS 5. Native opaque RGB565 artwork is generated alongside the PNG by `firmware/tools/make_droplet_wallpaper.py`.
+- Real 256-bit random entropy from Web Crypto, BIP39 24 words, BIP32 `m/44'/60'/0'/0/0`, secp256k1, EIP-55 EVM and matching `inj` Bech32 addresses. This matches the path in INJ Pass / Injective SDK source.
+- Optional explicit microphone permission: ~2 seconds of computer microphone PCM is hashed and mixed with system randomness. It is supplemental input, is not credited as guaranteed entropy, and is never the sole seed source. No audio upload occurs. This does not access the T5AI microphone.
+- Cryptography runs in a dedicated worker. The recovery phrase is shown for private backup, then AES-256-GCM encrypted with PBKDF2-SHA256 (600,000 iterations) and a separate password of at least 10 characters. Only the encrypted vault and public metadata persist in localStorage after backup acknowledgement. Existing local wallets are not overwritten. This browser keystore is a development implementation and has not undergone a production security audit.
+- Wallet address and live native INJ mainnet balance pages use real data. Signing/transfer/swap/staking/multisig/radio operations remain disabled instead of simulating execution.
+- INJ Pass connector copied from the supplied frontend source. Exact local origin must be permitted by the INJ Pass deployment. Live user authorization has not been tested. No backend credential or private key is transmitted to INJ Pass by local wallet creation.
+
+## Build and test
+
+Pre-built `js/wallet-lib.mjs` is included, so normal preview needs no npm install.
+
+```bash
+npm ci --prefix ui-v6 --ignore-scripts
+npm run build:wallet --prefix ui-v6
+npm test --prefix ui-v6
+```
+
+Dependencies are pinned in the lockfile; see `THIRD_PARTY_NOTICES.md`. Tests verify an independently known Ethereum address, matching Bech32 bytes, fresh wallets, recovery phrase length, encrypted round trip, wrong-password rejection, metadata authentication and short-password rejection. User credential entry and microphone permissions are intentionally left for the user.
+
+## Native firmware status
+
+The C firmware has the opaque water-drop asset and static rendering changes, with native LVGL host tests. The browser wallet, microphone collection and radio interfaces have **not** been ported into the C firmware. It still uses the prior two-page offline layout, rather than this browser's 4×4 design.
+
+No v6.1 device binary or GitHub firmware release has been produced, and no device has been flashed. See `firmware/RELEASE_STATUS.md` for remaining work and build-space requirements.

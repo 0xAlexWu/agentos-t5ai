@@ -5,20 +5,22 @@
 <title>AgentOS · INJ Pass Device Preview</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="activation.css">
 </head>
 <body>
 <main class="studio">
   <aside class="intro">
     <a class="wordmark" href="./"><img src="assets/logo.png" alt="INJ Pass"> INJ PASS <span>/ HARDWARE LAB</span></a>
     <div class="intro-main"><p class="eyebrow">INJ PASS / AGENTOS</p><h1>Explore Injective.<br>With AgentOS.</h1><p class="description">Private. Portable.<br>Entirely yours.</p><div class="version"><span></span> AgentOS / INTERACTIVE PREVIEW 0.1</div></div>
-    <div class="controls"><span class="display-spec">3.5-inch display</span><button id="restart">↻ Restart</button><p>Interactive preview · Sample data<br>Swipe left or right to explore your apps.</p></div>
+    <div class="controls"><span class="display-spec">3.5-inch display</span><button id="restart">↻ Restart</button><p>Activation & UI preview · Hardware pending<br>Swipe left or right to explore your apps.</p></div>
   </aside>
   <section class="stage" aria-label="Device simulator">
     <div class="device"><div class="device-top"><span>INJ PASS</span><span class="power-led"></span></div>
       <div class="screen" id="screen">
         <section id="boot" aria-label="Startup screen"><div class="boot-logo"><div class="boot-prism" role="img" aria-label="INJ Pass glass prism"><img src="assets/prism.svg" alt=""></div><h2>INJ PASS</h2><p>AgentOS is starting<span class="dots">...</span></p></div><div class="boot-bottom"><div class="boot-meta"><span id="boot-label">Initializing system</span><span id="percent">0%</span></div><div class="progress" role="progressbar" aria-label="System loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div><p id="boot-detail">Bootloader ready · preview mode</p></div></section>
-        <section id="desktop" hidden><div class="prism-atmosphere" aria-hidden="true"><span class="light-cloud cloud-one"></span><span class="light-cloud cloud-two"></span><img class="ambient-prism" src="assets/prism.svg" alt=""><span class="spectral-ray"></span></div><header class="status"><time class="clock">09:41</time><span>DEMO &nbsp; ◉ ▰</span></header><div class="desktop-greeting"><h2>Hi ninjas 🥷</h2><button id="edit-done" hidden>Done</button></div><div id="edit-hint" role="status" hidden>Drag apps to rearrange. Hold at an edge to switch pages.</div><div id="launcher" aria-label="App pages"><div id="app-grid" class="app-grid"></div></div><nav class="desktop-footer" aria-label="Home screen pages"><button class="page-dot" aria-label="App page 1" aria-current="page" data-page="0"></button><button aria-label="App page 2" data-page="1"></button></nav></section>
-        <section id="app-view" hidden><div class="app-atmosphere" aria-hidden="true"></div><header class="status"><time class="clock">09:41</time><span>DEMO &nbsp; ◉ ▰</span></header><nav class="app-nav"><button id="back" aria-label="Back to Home">‹</button><h2 id="app-title"></h2><span>AgentOS</span></nav><div id="app-body"></div></section>
+        <section id="activation" aria-label="Activate AgentOS" hidden></section>
+        <section id="desktop" hidden><div class="prism-atmosphere" aria-hidden="true"><span class="light-cloud cloud-one"></span><span class="light-cloud cloud-two"></span><img class="ambient-prism" src="assets/prism.svg" alt=""><span class="spectral-ray"></span></div><header class="status"><time class="clock">09:41</time><span>PREVIEW &nbsp; ◉ ▰</span></header><div class="desktop-greeting"><h2>Hi ninjas 🥷</h2><button id="edit-done" hidden>Done</button></div><div id="edit-hint" role="status" hidden>Drag apps to rearrange. Hold at an edge to switch pages.</div><div id="launcher" aria-label="App pages"><div id="app-grid" class="app-grid"></div></div><nav class="desktop-footer" aria-label="Home screen pages"><button class="page-dot" aria-label="App page 1" aria-current="page" data-page="0"></button><button aria-label="App page 2" data-page="1"></button></nav></section>
+        <section id="app-view" hidden><div class="app-atmosphere" aria-hidden="true"></div><header class="status"><time class="clock">09:41</time><span>PREVIEW &nbsp; ◉ ▰</span></header><nav class="app-nav"><button id="back" aria-label="Back to Home">‹</button><h2 id="app-title"></h2><span>AgentOS</span></nav><div id="app-body"></div></section>
         <div id="toast" role="status" hidden></div>
       </div>
       <div class="device-bottom"><button id="home" aria-label="Home"></button><span>AgentOS</span></div>
@@ -26,4 +28,5 @@
   </section>
 </main>
 <script src="app.js"></script>
+<script type="module" src="activation.mjs"></script>
 </body></html>

@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {sealProfile,openProfile,updateProfile} from '../../ag-os-preview/vault.mjs';
+const password='test-only activation profile password';
+const profile={language:'en',walletAddress:'0x1111111111111111111111111111111111111111',activated:true};
+test('activation encryption, authentication, unique IVs and update persistence',async()=>{
+ const {record,key}=await sealProfile(profile,password);
+ assert.equal(key.extractable,false);
+ const serialized=JSON.stringify(record);
+ assert.equal(serialized.includes(profile.walletAddress),false);
+ assert.equal(serialized.includes(password),false);
+ assert.deepEqual((await openProfile(record,password)).profile,profile);
+ await assert.rejects(openProfile(record,'wrong-password'));
+ const changed={...profile,language:'zh'};
+ const next=await updateProfile(record,key,changed);
+ assert.notEqual(next.iv,record.iv);
+ assert.deepEqual((await openProfile(next,password)).profile,changed);
+ const ciphertext=Uint8Array.from(atob(record.ciphertext),c=>c.charCodeAt(0));ciphertext[0]^=1;
+ await assert.rejects(openProfile({...record,ciphertext:btoa(String.fromCharCode(...ciphertext))},password));
+ await assert.rejects(openProfile({...record,iterations:1},password));
+ await assert.rejects(sealProfile(profile,'short'));
+});
