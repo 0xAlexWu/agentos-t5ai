@@ -5,8 +5,8 @@ Status: **development source only, NOT a flashable release**.
 ## Verified
 
 - Board USB bridge remains present: vendor 0x1a86, product 0x55d2, serial suffix 5AAE165805. Ports `...8051` / `...8053` exist. Read-only sampling at 460800 baud received zero / 191 bytes respectively; no FPS or memory metrics were present. This does not identify the running application or prove its available RAM.
-- Four home pages use a centered 2×2 layout and final-size original icons. Phone Pairing replaces About; Settings holds device/legal/license data and a persistent carrier label, default Ninjas.
-- Receive displays two real QR codes once an authorized EVM address is provided by the future wallet integration. A separate decoder verifies exact INJ/EVM payloads from the LVGL framebuffer; default firmware contains no receiving account.
+- Three home pages use a centered three-row, two-column layout and final-size 88-pixel icons. Safe Mode replaces the carrier label; greeting and sound controls are removed. Phone Pairing replaces About; Settings holds device/legal/license data.
+- Receive displays a single 192-pixel QR code and address once an authorized EVM address is provided by the future wallet integration. A single button toggles INJ/EVM. A separate decoder verifies exact INJ → EVM → INJ payloads from the LVGL framebuffer; default firmware contains no receiving account.
 - C model tests pass. Real pinned LVGL builds on macOS. Static home has zero flushes during one simulated second; insertion/reorder/edge drag and wallpaper switching pass.
 - Water-drop artwork is opaque 320×480 RGB565 (307,200 image bytes), with no per-frame filter. Runtime background opacity animation and software shadows were removed. This reduces rendering work, not a measured on-device FPS result.
 - Browser BIP39/BIP32/EVM/Injective address tests and encrypted keystore tests pass. This is **not native wallet firmware**.

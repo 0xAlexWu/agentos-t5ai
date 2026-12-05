@@ -37,10 +37,10 @@ bool agentos_move(agentos_preferences_t *p, unsigned from, unsigned to)
 int agentos_slot(int x, int y, unsigned page)
 {
     if (page >= AGENTOS_PAGES) return -1;
-    for (unsigned i = 0; i < AGENTOS_PAGE_APPS; ++i) {
-        int left = 36 + (int)(i % 2) * 148;
-        int top = 104 + (int)(i / 2) * 160;
-        if (x >= left && x < left + 100 && y >= top && y < top + 128) return (int)(page * AGENTOS_PAGE_APPS + i);
+    for (unsigned i = 0; i < AGENTOS_PAGE_APPS && page * AGENTOS_PAGE_APPS + i < AGENTOS_APPS; ++i) {
+        int left = 42 + (int)(i % 2) * 148;
+        int top = 60 + (int)(i / 2) * 120;
+        if (x >= left && x < left + 88 && y >= top && y < top + 110) return (int)(page * AGENTOS_PAGE_APPS + i);
     }
     return -1;
 }

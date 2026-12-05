@@ -515,19 +515,19 @@ function pinEntryApp(len,ctx){
 
 /* ================= HOME ================= */
 function appBtn(id,badge){return `<button class="app" data-app="${id}" aria-label="${NAMES[id]}">${iconSVG(id)}<span>${NAMES[id]}</span>${badge?`<i class="badge">${badge}</i>`:''}</button>`}
+const HOME_SLOTS=6,HOME_PAGES=Math.ceil(GRID.length/HOME_SLOTS);
+const homePages=()=>Array.from({length:HOME_PAGES},(_,i)=>i);
 let homePage=0,swipeStart=null,suppressClickUntil=0;
 function setHomePage(next){
- homePage=Math.max(0,Math.min(3,next));
+ homePage=Math.max(0,Math.min(HOME_PAGES-1,next));
  const track=$('#homePages');if(!track)return;
- track.style.transform=`translateX(${-homePage*25}%)`;
+ track.style.transform=`translateX(${-homePage*(100/HOME_PAGES)}%)`;
  $$('.home-page').forEach((p,i)=>{p.inert=i!==homePage;p.setAttribute('aria-hidden',String(i!==homePage));});
  $$('.home-page-dot').forEach((b,i)=>{b.classList.toggle('active',i===homePage);b.setAttribute('aria-current',i===homePage?'page':'false');});
 }
-function updateCarrier(){const e=$('#sbCarrier');if(e)e.textContent=store.get('carrier')||'Ninjas';}
-updateCarrier();
 INJ.showHome=function(animate){
  INJ.clearTimers();sbSetup(false);showLayer('home');layers.app.innerHTML='';layers.app.classList.remove('on');layers.home.classList.remove('away');setStatus(false);appNav=null;INJ.homeShownAt=performance.now();
- layers.home.innerHTML=`<div class="wall"><i></i><i></i><i></i></div><div class="home-greeting">Hi ninjas 🥷</div><div class="home-viewport"><div id="homePages">${[0,1,2,3].map(p=>`<div class="home-page" role="group" aria-label="Home page ${p+1}"><div class="grid">${GRID.slice(p*4,p*4+4).map(id=>appBtn(id,0)).join('')}</div></div>`).join('')}</div></div><nav class="home-pagination" aria-label="Home pages">${[0,1,2,3].map(p=>`<button class="home-page-dot" data-page="${p}" aria-label="Home page ${p+1}"></button>`).join('')}</nav>`;
+ layers.home.innerHTML=`<div class="wall"><i></i><i></i><i></i></div><div class="home-viewport"><div id="homePages">${homePages().map(p=>`<div class="home-page" role="group" aria-label="Home page ${p+1}"><div class="grid">${GRID.slice(p*HOME_SLOTS,(p+1)*HOME_SLOTS).map(id=>appBtn(id,0)).join('')}</div></div>`).join('')}</div></div><nav class="home-pagination" aria-label="Home pages">${homePages().map(p=>`<button class="home-page-dot" data-page="${p}" aria-label="Home page ${p+1}"></button>`).join('')}</nav>`;
  layers.home.classList.remove('home-in');$$('.app',layers.home).forEach(a=>{a.style.opacity=1;a.style.transform='none'});setHomePage(homePage);
 };
 layers.home.addEventListener('click',e=>{if(performance.now()<suppressClickUntil)return;const dot=e.target.closest('[data-page]');if(dot){setHomePage(Number(dot.dataset.page));return;}const a=e.target.closest('[data-app]');if(a)INJ.openApp(a.dataset.app,a);});
@@ -915,17 +915,15 @@ nfc(){return {title:'NFC',body:`<div class="ripple" style="height:170px"><i></i>
 snow(){return {title:'Snowflake',cls:'snow-page',body:`<div id="coldRoot"></div>`,mount(p){renderCold(p)}}},
 voice(){return {title:'Voice',cls:'voice-page dark',body:'',mount(p){renderVoice(p)},unmount(){voiceCleanup()}}},
 multisig(){return {title:'Multisig',cls:'ms-page',body:'<div id="msRoot"></div>',mount(p){MSIG.phase='pending';renderMs(p)}}},
-settings(){const sw=(on)=>`<div class="switch ${on?'on':''}" data-sw="1"></div>`;
+settings(){
   return {title:'Settings',body:`<div style="height:18px"></div><div class="segc settings-seg"><button data-t="light" class="${INJ.state.theme==='light'?'on':''}">Light</button><button data-t="dark" class="${INJ.state.theme==='dark'?'on':''}">Dark</button></div>
-   ${group([cell({left:mini('sun','#ffd84a','#ff9f0a'),t:'Brightness',right:'<input type="range" id="brt" value="75" style="--p:75%;width:96px;flex:none">'}),cell({left:mini('bell','#ff7a6e','#d62f2f'),t:'Sounds',right:sw(1)}),cell({left:mini('wifi','#4fc3ff','#1a7ae6'),t:'Wi-Fi',v:'Driver pending',chev:1,tap:1,id:'wifi'}),cell({t:'Customize Carrier',v:'<span id=carrierValue></span>',chev:1,tap:1,id:'carrier'}),cell({left:mini('globe','#93a4ff','#4a5de0'),t:'Language',v:'English',chev:1,tap:1})],'General')}
+   ${group([cell({left:mini('sun','#ffd84a','#ff9f0a'),t:'Brightness',right:'<input type="range" id="brt" value="75" style="--p:75%;width:96px;flex:none">'}),cell({left:mini('wifi','#4fc3ff','#1a7ae6'),t:'Wi-Fi',v:'Driver pending',chev:1,tap:1,id:'wifi'}),cell({left:mini('globe','#93a4ff','#4a5de0'),t:'Language',v:'English',chev:1,tap:1})],'General')}
    ${group([cell({left:mini('refresh','#74e68f','#17b25a'),t:'Software Update',v:'Development',chev:1,tap:1}),cell({left:mini('about','#d3d5dc','#8f93a0'),t:'About',chev:1,tap:1,id:'ab'})],'System')}
    ${group([cell({t:'Restart',tc:'var(--tint)',tap:1,id:'rs'}),cell({t:'Reset Activation…',tc:'var(--red)',tap:1,id:'ra'})])}<div style="height:14px"></div>`,
    mount(p){$$('.settings-seg button',p).forEach(b=>b.onclick=()=>INJ.setTheme(b.dataset.t));
      $$('.switch',p).forEach(s=>s.onclick=()=>s.classList.toggle('on'));
      const r=$('#brt',p);r.oninput=()=>{r.style.setProperty('--p',r.value+'%');screen.style.filter=`brightness(${.55+r.value/222})`};
      $('[data-id=wifi]',p).onclick=()=>openSub('network');
-     $('#carrierValue',p).textContent=store.get('carrier')||'Ninjas';
-     $('[data-id=carrier]',p).onclick=()=>navPush({title:'Customize Carrier',body:`<div class="wallet-app-content"><h2>Carrier name</h2><p>Customize the label beside the status bar signal.</p><label class="wallet-field">Name<input id="carrierName" maxlength="16" autocomplete="off"></label><p id="carrierError" role="alert"></p><button class="btn dark" id="carrierSave">Save</button><button class="btn ghost" id="carrierReset">Use Ninjas</button></div>`,mount(q){const input=$('#carrierName',q);input.value=store.get('carrier')||'Ninjas';const save=()=>{const name=input.value.trim();if(!/^[ -~]{1,16}$/.test(name)){$('#carrierError',q).textContent='Use 1–16 English letters, numbers or symbols.';return;}try{localStorage.setItem('injpass.carrier',name);}catch{$('#carrierError',q).textContent='Could not save this setting. Check browser storage.';return;}updateCarrier();$('#carrierValue',p).textContent=name;appNav.back();};$('#carrierSave',q).onclick=save;$('#carrierReset',q).onclick=()=>{input.value='Ninjas';save();};}});
      $('[data-id=ab]',p).onclick=()=>openSub('about');
      $('[data-id=rs]',p).onclick=()=>alertBox({title:'Restart INJ Pass?',buttons:[{t:'Cancel'},{t:'Restart',bold:1,fn:()=>INJ.boot()}]});
      $('[data-id=ra]',p).onclick=()=>alertBox({title:'Reset Activation?',msg:'You will go through setup again.',buttons:[{t:'Cancel'},{t:'Reset',cls:'red',bold:1,fn:()=>{store.set('activated','0');INJ.state.activated=false;INJ.showSetup()}}]})}}}
@@ -957,7 +955,7 @@ INJ.setupAPI={axPage,push:page=>setupNav.push(page)};
 INJ.registerApp=(id,factory)=>{APPS[id]=factory};
 /* init */
 injectDefs();
-$('#sbFlake').innerHTML=G.snow.replace('stroke-width="2.3"','');
+
 const q=new URLSearchParams(location.search);
 if(q.get('bare')!==null)document.body.classList.add('bare');
 INJ.setTheme(q.get('theme')||INJ.state.theme);

@@ -3,8 +3,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #define AGENTOS_APPS 16
-#define AGENTOS_PAGES 4
-#define AGENTOS_PAGE_APPS 4
+#define AGENTOS_PAGES 3
+#define AGENTOS_PAGE_APPS 6
 #define AGENTOS_CARRIER_MAX 16
 #define AGENTOS_WALLPAPERS 7
 #define AGENTOS_PREF_MAGIC 0x41474f32u
@@ -12,6 +12,7 @@ typedef struct {
     uint32_t magic;
     uint8_t order[AGENTOS_APPS];
     uint8_t wallpaper;
+    /* Retained for v2 KV compatibility; the UI banner is fixed Safe Mode. */
     char carrier[AGENTOS_CARRIER_MAX + 1];
     uint8_t reserved[2];
 } agentos_preferences_t;

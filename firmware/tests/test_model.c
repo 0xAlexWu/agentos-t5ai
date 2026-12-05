@@ -15,12 +15,13 @@ int main(void)
     for (unsigned i = 0; i < AGENTOS_APPS; ++i) assert(p.order[i] == i);
     assert(!agentos_move(&p, 0, 16));
     assert(!agentos_move(&p, 4, 4));
-    for (unsigned page = 0; page < 4; ++page)
-        for (unsigned i = 0; i < 4; ++i)
-            assert(agentos_slot(86 + (i % 2) * 148, 150 + (i / 2) * 160, page) == (int)(page * 4 + i));
+    for (unsigned page = 0; page < AGENTOS_PAGES; ++page)
+        for (unsigned i = 0; i < AGENTOS_PAGE_APPS && page*AGENTOS_PAGE_APPS+i<AGENTOS_APPS; ++i)
+            assert(agentos_slot(86 + (i % 2) * 148, 100 + (i / 2) * 120, page) == (int)(page * AGENTOS_PAGE_APPS + i));
     assert(agentos_slot(160, 130, 0) == -1);
     assert(agentos_slot(92, 500, 0) == -1);
-    assert(agentos_slot(92, 130, 4) == -1);
+    assert(agentos_slot(92, 130, AGENTOS_PAGES) == -1);
+    assert(agentos_slot(86,340,2)==-1); /* Empty cells on the last page. */
     p.order[3] = p.order[2]; assert(!agentos_valid(&p));
     agentos_defaults(&p); p.wallpaper = 7; assert(!agentos_valid(&p));
     agentos_defaults(&p); p.magic = 0; assert(!agentos_valid(&p));

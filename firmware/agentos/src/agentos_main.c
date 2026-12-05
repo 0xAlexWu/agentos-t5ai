@@ -20,9 +20,11 @@ static lv_obj_t *home_wallpaper;
 static lv_obj_t *home, *apps_view, *body, *title, *tiles, *page_tiles[AGENTOS_PAGES], *dots[AGENTOS_PAGES], *done, *edit_hint;
 static lv_obj_t *ghost, *icon_buttons[AGENTOS_APPS], *wallpaper_buttons[7];
 static lv_obj_t *boot_bar, *boot_label, *boot_percent, *amount_input, *address_input, *keyboard;
-static lv_obj_t *carrier_label, *carrier_input;
+static lv_obj_t *status_label;
 static char receive_evm[43], receive_inj[43];
-static uint32_t qr_pixels[2][(_LV_DRAW_BUF_SIZE(128,128,LV_COLOR_FORMAT_I1)+11)/4];
+static uint32_t qr_pixels[(_LV_DRAW_BUF_SIZE(192,192,LV_COLOR_FORMAT_I1)+11)/4];
+static bool receive_show_evm;
+static lv_obj_t *receive_toggle_button;
 static unsigned page, progress;
 static bool editing, dragging;
 static int selected = -1, edge_direction;
@@ -172,11 +174,11 @@ static void icon_event(lv_event_t *e)
         lv_image_set_src(ghost,agentos_icons[prefs.order[slot]]);
 
         lv_obj_set_style_opa(ghost,210,0); lv_obj_remove_flag(ghost,LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_set_pos(ghost,point.x-50,point.y-50);
+        lv_obj_set_pos(ghost,point.x-44,point.y-44);
         return;
     }
     if(code==LV_EVENT_PRESSING && dragging && ghost) {
-        lv_obj_set_pos(ghost,point.x-50,point.y-50);
+        lv_obj_set_pos(ghost,point.x-44,point.y-44);
         int dir=point.x<27?-1:point.x>293?1:0;
         if(dir!=edge_direction) { edge_direction=dir; edge_started=lv_tick_get(); }
         if(dir && lv_tick_elaps(edge_started)>650) {
@@ -211,19 +213,19 @@ static void build_home(void)
     bool was_editing=editing;
     for(unsigned p=0;p<AGENTOS_PAGES;++p) {
         lv_obj_clean(page_tiles[p]);
-        for(unsigned i=0;i<AGENTOS_PAGE_APPS;++i) {
+        for(unsigned i=0;i<AGENTOS_PAGE_APPS && p*AGENTOS_PAGE_APPS+i<AGENTOS_APPS;++i) {
             unsigned slot=p*AGENTOS_PAGE_APPS+i,id=prefs.order[slot];
             lv_obj_t *obj=lv_button_create(page_tiles[p]); flat(obj);
             lv_obj_add_flag(obj,LV_OBJ_FLAG_PRESS_LOCK);
             lv_obj_remove_flag(obj,LV_OBJ_FLAG_SCROLL_ON_FOCUS);
-            lv_obj_set_pos(obj,36+(i%2)*148, 12+(i/2)*160);
-            lv_obj_set_size(obj,100,128);
+            lv_obj_set_pos(obj,42+(i%2)*148, 8+(i/2)*120);
+            lv_obj_set_size(obj,88,110);
             lv_obj_set_style_outline_color(obj,lv_color_hex(0x817b94),0);
             lv_obj_set_style_outline_pad(obj,3,0); lv_obj_set_style_radius(obj,15,0);
             lv_obj_t *image=lv_image_create(obj); lv_image_set_src(image,agentos_icons[id]);
 
             lv_obj_remove_flag(image,LV_OBJ_FLAG_CLICKABLE);
-            lv_obj_t *caption=label(obj,agentos_names[id],-16,109,132,&lv_font_montserrat_12);
+            lv_obj_t *caption=label(obj,agentos_names[id],-16,95,120,&lv_font_montserrat_12);
             lv_obj_set_style_text_align(caption,LV_TEXT_ALIGN_CENTER,0);
             if(prefs.wallpaper==0) {
                 lv_obj_set_style_bg_color(obj,lv_color_hex(0x494452),0);
@@ -283,32 +285,6 @@ static lv_obj_t *text_input(const char *placeholder,int y,bool numeric)
     lv_obj_add_event_cb(input,keyboard_event,LV_EVENT_FOCUSED,NULL);
     return input;
 }
-static void carrier_edit(lv_event_t *e);
-static void carrier_save(lv_event_t *e)
-{
-    (void)e;
-    if(agentos_set_carrier(&prefs,lv_textarea_get_text(carrier_input))) {
-        lv_label_set_text(carrier_label,prefs.carrier);save_preferences();
-        lv_obj_add_flag(keyboard,LV_OBJ_FLAG_HIDDEN);
-        open_app(15);
-    }
-}
-static void carrier_edit(lv_event_t *e)
-{
-    (void)e;lv_obj_clean(body);lv_obj_scroll_to_y(body,0,LV_ANIM_OFF);
-    lv_label_set_text(title,"Customize Carrier");
-    label(body,"Carrier name",0,24,280,&lv_font_montserrat_20);
-    carrier_input=text_input("Carrier name",72,false);
-    lv_textarea_set_max_length(carrier_input,AGENTOS_CARRIER_MAX);
-    lv_textarea_set_accepted_chars(carrier_input,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ._-");
-    lv_textarea_set_text(carrier_input,prefs.carrier);
-    button(body,"Save",0,132,280,carrier_save,NULL);
-    label(body,"Up to 16 characters. Default: Ninjas",0,183,280,&lv_font_montserrat_12);
-    keyboard=lv_keyboard_create(body);lv_obj_set_size(keyboard,280,150);lv_obj_set_pos(keyboard,0,235);
-    lv_keyboard_set_textarea(keyboard,carrier_input);
-    lv_obj_add_event_cb(keyboard,keyboard_done,LV_EVENT_READY,NULL);
-    lv_obj_add_event_cb(keyboard,keyboard_done,LV_EVENT_CANCEL,NULL);
-}
 static void legal_event(lv_event_t *e)
 {
     (void)e;lv_obj_t *box=lv_msgbox_create(NULL);
@@ -321,41 +297,43 @@ static void licenses_event(lv_event_t *e)
     lv_msgbox_add_title(box,"Open-source licenses");
     lv_msgbox_add_text(box,"LVGL and Project Nayuki QR generator: MIT. TuyaOpen: Apache-2.0. Full notices are provided in the source repository.");lv_msgbox_add_close_button(box);
 }
-static bool receive_qr(const char *address,unsigned col)
+static void receive_toggle(lv_event_t *e)
+{
+    (void)e;receive_show_evm=!receive_show_evm;open_app(2);
+}
+static bool receive_qr(const char *address)
 {
     uint8_t temp[qrcodegen_BUFFER_LEN_FOR_VERSION(3)],qr[qrcodegen_BUFFER_LEN_FOR_VERSION(3)];
     if(!qrcodegen_encodeText(address,temp,qr,qrcodegen_Ecc_MEDIUM,3,3,qrcodegen_Mask_AUTO,true))return false;
-    /* Fixed monochrome buffers: both QR codes together use less than 5 KB.
-     * Integer module pixels and >= 4-module white quiet zone survive small LCDs. */
-    memset(qr_pixels[col],0,sizeof(qr_pixels[col]));
+    /* One large monochrome QR, integer module pixels and >=4-module quiet zone. */
+    memset(qr_pixels,0,sizeof(qr_pixels));
     lv_obj_t *canvas=lv_canvas_create(body);
-    lv_canvas_set_buffer(canvas,qr_pixels[col],128,128,LV_COLOR_FORMAT_I1);
+    lv_canvas_set_buffer(canvas,qr_pixels,192,192,LV_COLOR_FORMAT_I1);
     lv_canvas_set_palette(canvas,0,lv_color32_make(255,255,255,255));
     lv_canvas_set_palette(canvas,1,lv_color32_make(0,0,0,255));
-    int n=qrcodegen_getSize(qr),scale=128/(n+8),margin=(128-n*scale)/2;
+    int n=qrcodegen_getSize(qr),scale=192/(n+8),margin=(192-n*scale)/2;
     for(int y=0;y<n;++y)for(int x=0;x<n;++x)if(qrcodegen_getModule(qr,x,y))
         for(int dy=0;dy<scale;++dy)for(int dx=0;dx<scale;++dx)
             lv_canvas_set_px(canvas,margin+x*scale+dx,margin+y*scale+dy,lv_color_make(0,0,1),LV_OPA_COVER);
-    lv_obj_set_pos(canvas,col*148,65);lv_obj_remove_flag(canvas,LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_t *caption=label(body,col?"EVM":"INJ",col*148,35,128,&lv_font_montserrat_16);
-    lv_obj_set_style_text_align(caption,LV_TEXT_ALIGN_CENTER,0);
-    lv_obj_t *value=label(body,address,col*148,207,132,&lv_font_montserrat_12);
-    lv_label_set_long_mode(value,LV_LABEL_LONG_WRAP);
+    lv_obj_set_pos(canvas,44,60);lv_obj_remove_flag(canvas,LV_OBJ_FLAG_CLICKABLE);
     return true;
 }
 static void render_receive(void)
 {
     if(!receive_evm[0]) {
-        panel("Receive","Connect an authorized wallet to show both INJ and EVM receiving QR codes.",35);return;
+        panel("Receive","Connect an authorized wallet to show its INJ or EVM address.",35);return;
     }
-    if(!receive_qr(receive_inj,0) || !receive_qr(receive_evm,1)) {
-        lv_obj_clean(body);keyboard=NULL;panel("QR unavailable","Could not encode receiving addresses. Reconnect your wallet.",35);return;
-    }
-    label(body,"Same wallet / two address formats",0,312,280,&lv_font_montserrat_12);
+    const char *address=receive_show_evm?receive_evm:receive_inj;
+    lv_obj_t *caption=label(body,receive_show_evm?"EVM":"INJ",0,27,280,&lv_font_montserrat_16);
+    lv_obj_set_style_text_align(caption,LV_TEXT_ALIGN_CENTER,0);
+    if(!receive_qr(address)) {panel("QR unavailable","Reconnect your wallet.",60);return;}
+    lv_obj_t *value=label(body,address,0,270,280,&lv_font_montserrat_12);
+    lv_obj_set_style_text_align(value,LV_TEXT_ALIGN_CENTER,0);lv_label_set_long_mode(value,LV_LABEL_LONG_WRAP);
+    receive_toggle_button=button(body,receive_show_evm?"Show INJ":"Show EVM",0,330,280,receive_toggle,NULL);
 }
 bool agentos_set_receive_address(const char *evm_address)
 {
-    char inj[43];
+    char inj[43];receive_show_evm=false;
     bool valid=!evm_address || agentos_injective_address(evm_address,inj);
     if(!valid)evm_address=NULL;
     if(evm_address){memcpy(receive_evm,evm_address,43);memcpy(receive_inj,inj,43);}
@@ -446,7 +424,6 @@ static void open_app(unsigned id)
             lv_obj_set_style_border_opa(choice,i==prefs.wallpaper?220:60,0);
         }
         button(body,"Edit Home Screen",0,233,280,edit_event,NULL);
-        button(body,"Customize Carrier",0,290,280,carrier_edit,NULL);
         panel("About AgentOS","Version 0.2.0 development / T5AI V102",435);
         panel("Device","3.5 inch 320 x 480 / ILI9488 + GT1151 / 16 MB PSRAM",545);
         panel("Serial number","Unavailable until the board identity service is connected.",655);
@@ -465,24 +442,22 @@ static void create_home(void)
     if(prefs.wallpaper!=0)lv_obj_add_flag(home_wallpaper,LV_OBJ_FLAG_HIDDEN);
     lv_obj_set_style_text_color(home,lv_color_hex(prefs.wallpaper==0?0x20272d:0xeeeaf6),0);
     /* No idle animation: memory capacity does not remove software blend cost. */
-    carrier_label=label(home,prefs.carrier,18,14,150,&lv_font_montserrat_12);
-    lv_label_set_long_mode(carrier_label,LV_LABEL_LONG_DOT);
+    status_label=label(home,"Safe Mode",18,14,150,&lv_font_montserrat_12);
+    lv_label_set_long_mode(status_label,LV_LABEL_LONG_DOT);
     label(home,"DEMO",264,14,50,&lv_font_montserrat_12);
-    label(home,"Hi ninjas",24,51,180,&lv_font_montserrat_20);
-    lv_obj_t *ninja=lv_image_create(home);lv_image_set_src(ninja,&agentos_ninja);lv_obj_set_pos(ninja,131,51);
-    done=button(home,"Done",245,44,60,done_event,NULL);lv_obj_set_height(done,29);
-    edit_hint=label(home,"Drag apps. Hold at the edge to switch pages.",15,78,290,&lv_font_montserrat_12);
+    done=button(home,"Done",245,24,60,done_event,NULL);lv_obj_set_height(done,29);
+    edit_hint=label(home,"Drag apps. Hold at the edge to switch pages.",15,35,290,&lv_font_montserrat_12);
     lv_obj_set_style_text_font(edit_hint,&lv_font_montserrat_12,0);lv_obj_set_style_text_align(edit_hint,LV_TEXT_ALIGN_CENTER,0);
-    tiles=lv_tileview_create(home);flat(tiles);lv_obj_set_pos(tiles,0,92);lv_obj_set_size(tiles,320,328);
+    tiles=lv_tileview_create(home);flat(tiles);lv_obj_set_pos(tiles,0,52);lv_obj_set_size(tiles,320,360);
     lv_obj_add_flag(tiles,LV_OBJ_FLAG_SCROLLABLE);lv_obj_set_scrollbar_mode(tiles,LV_SCROLLBAR_MODE_OFF);
     for(unsigned p=0;p<AGENTOS_PAGES;++p) {
         page_tiles[p]=lv_tileview_add_tile(tiles,p,0,(p?LV_DIR_LEFT:0)|(p+1<AGENTOS_PAGES?LV_DIR_RIGHT:0));flat(page_tiles[p]);
-        lv_obj_set_size(page_tiles[p],320,328);
+        lv_obj_set_size(page_tiles[p],320,360);
         lv_obj_set_pos(page_tiles[p],(int)p*320,0);
     }
     lv_obj_add_event_cb(tiles,scroll_event,LV_EVENT_SCROLL_END,NULL);
     for(unsigned p=0;p<AGENTOS_PAGES;++p) {
-        lv_obj_t *hit=lv_button_create(home);flat(hit);lv_obj_set_pos(hit,104+p*28,432);lv_obj_set_size(hit,26,30);
+        lv_obj_t *hit=lv_button_create(home);flat(hit);lv_obj_set_pos(hit,118+p*28,432);lv_obj_set_size(hit,26,30);
         lv_obj_add_event_cb(hit,page_event,LV_EVENT_CLICKED,(void *)(uintptr_t)p);
         dots[p]=lv_obj_create(hit);flat(dots[p]);lv_obj_set_size(dots[p],5,5);lv_obj_set_style_radius(dots[p],LV_RADIUS_CIRCLE,0);
         lv_obj_set_style_bg_color(dots[p],prefs.wallpaper==0?lv_color_hex(0x36393f):lv_color_white(),0);lv_obj_center(dots[p]);

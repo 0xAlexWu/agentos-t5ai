@@ -6,14 +6,14 @@ Native LVGL 9 offline UI prototype for the user's T5-BOARD_V102 and T5-BOARD-355
 
 - Black startup screen, glass prism, larger INJ Pass wordmark, Powered by Injective line and silver progress bar. The supplied Ocean logo retains its original colors and aspect ratio; native artwork is rasterized once at 132 × 26 pixels.
 - Dark wallpaper and app colors by default for a fresh configuration; saved wallpaper choices remain respected.
-- Four centered pages with a 2 × 2 grid of 100-pixel icons per page; touchscreen paging.
+- Three centered pages with a 3-row × 2-column grid of 88-pixel icons per page; touchscreen paging. The last page contains four icons.
 - Native long-press dragging and cross-page dragging after holding at an edge.
 - Wallpaper choices and validated app-order preferences under the dedicated `agentos_ui_v2` KV key (validated migration from v1).
 - Phone Pairing replaces the About home icon; all device information, Legal and Licenses live in Settings. The pairing transport is still unimplemented.
-- Settings → Customize Carrier edits the status-bar label (default **Ninjas**, 1–16 ASCII characters); stored independently of wallet data.
-- Receive shows INJ and EVM addresses and two actual QR codes simultaneously after an authorized account is supplied through `agentos_set_receive_address(evm)`. INJ is Bech32 of the same 20 bytes. A NULL or invalid account clears the screen. No sample receiving account is enabled in the board build.
-- QR codes use the SDK’s Project Nayuki encoder, integer modules and a minimum four-module white quiet zone. The two monochrome canvas buffers together occupy about 4 KiB.
-- Icons are pre-rendered from the browser’s original artwork at the final 100 × 100 size, with no runtime scaling or material filters. Idle home does not continuously redraw.
+- Fixed **Safe Mode** status label replaces the carrier name. The greeting, carrier editor and Sounds control are removed. Existing preference records remain compatible. This label does not activate or claim radio isolation.
+- Receive shows one address and QR code at a time, initially INJ. One Show EVM / Show INJ button switches both the address and QR code after an authorized account is supplied through `agentos_set_receive_address(evm)`. INJ is Bech32 of the same 20 bytes. A NULL or invalid account clears the screen. No sample receiving account is enabled in the board build.
+- QR codes use the SDK’s Project Nayuki encoder, integer modules and a minimum four-module white quiet zone. The single 192 × 192 monochrome canvas occupies about 4.5 KiB.
+- Icons are pre-rendered from the browser’s original artwork at the final 88 × 88 size, with no runtime scaling or material filters. Idle home does not continuously redraw.
 
 No real wallet, signing, transactions, cloud drive, AI backend, or NFC reader is connected. The screen's touch controller is separate from NFC hardware. Receive does not display a placeholder or test address. Actual device behavior is not yet tested.
 
@@ -76,7 +76,7 @@ npm ci --prefix ui-v6
 node firmware/tests/check_receive_qr.mjs
 ```
 
-The host test alone injects a public test-vector account, checks all four pages, carrier persistence across preference reload, drag/reorder and zero idle redraws. The independent decoder scans both QR codes in the actual LVGL framebuffer. **Never fund the public test-vector account.**
+The host test alone injects a public test-vector account, checks all three pages, Safe Mode status, preference reload, drag/reorder and zero idle redraws. The independent decoder scans each INJ → EVM → INJ state in the actual LVGL framebuffer. **Never fund the public test-vector account.**
 
 To regenerate the native icons after editing original `ui-v6` artwork: `npm ci --prefix firmware/tools --ignore-scripts`, then `node firmware/tools/export_home_art.cjs`.
 

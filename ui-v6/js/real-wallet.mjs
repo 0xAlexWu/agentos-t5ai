@@ -68,7 +68,16 @@ INJ.registerApp('assets',()=>{
 INJ.registerApp('receive',()=>{
  const w=current();if(!w)return noWallet();
  let addresses;try{addresses=receiveAddresses(w.address);}catch{return simple('Receive','<h2>Address unavailable</h2><p>Reconnect your wallet to verify its receiving address.</p>');}
- return simple('Receive',`<p class="wallet-note">Same wallet · two address formats</p><div class="receive-codes">${[['INJ',addresses.injectiveAddress],['EVM',addresses.address]].map(([name,address])=>`<section class="receive-code"><h3>${name}</h3>${addressQr(address)}<p class="wallet-address">${esc(address)}</p><button class="btn dark" data-copy="${esc(address)}">Copy ${name}</button></section>`).join('')}</div>`,p=>{p.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied';}catch{b.textContent='Select address to copy';}});});
+ return simple('Receive',`<section class="receive-single"><h3 id="receive-format">INJ</h3><div id="receive-qr">${addressQr(addresses.injectiveAddress)}</div><p class="wallet-address" id="receive-address">${esc(addresses.injectiveAddress)}</p><button class="btn dark" id="receive-toggle">Show EVM</button></section>`,p=>{
+  let evm=false;
+  $('#receive-toggle',p).onclick=()=>{
+   evm=!evm;
+   $('#receive-format',p).textContent=evm?'EVM':'INJ';
+   $('#receive-address',p).textContent=evm?addresses.address:addresses.injectiveAddress;
+   $('#receive-qr',p).innerHTML=addressQr(evm?addresses.address:addresses.injectiveAddress);
+   $('#receive-toggle',p).textContent=evm?'Show INJ':'Show EVM';
+  };
+ });
 });
 INJ.registerApp('pair',()=>simple('Pairing',`<h2>Pair with INJ Pass</h2><p>${connectedWallet?'INJ Pass wallet authorized for this browser session.':'No phone or INJ Pass wallet connected.'}</p>${connectedWallet?`<p class="wallet-address">${esc(connectedWallet.address)}</p><button class="btn dark" id="pair-disconnect">Disconnect INJ Pass</button>`:'<button class="btn dark" id="pair-connect">Connect INJ Pass</button>'}<p class="wallet-note">Wallet authorization uses the INJ Pass web connector. Native Bluetooth phone pairing is not connected in this preview.</p><p class="wallet-error" role="alert"></p>`,p=>{
  const disconnect=$('#pair-disconnect',p);if(disconnect)disconnect.onclick=()=>{connector?.disconnect();connectedWallet=null;INJ.closeApp();};

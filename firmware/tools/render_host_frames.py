@@ -8,7 +8,7 @@ def chunk(kind, data):
 
 out = Path('firmware/validation')
 out.mkdir(exist_ok=True)
-for name in ['boot', 'home', 'page2', 'page4', 'receive', 'pairing', 'settings', 'carrier']:
+for name in ['boot', 'home', 'page2', 'page3', 'receive-inj', 'receive-evm', 'pairing', 'settings']:
     pixels = Path(f'artifacts/frames/agentos-{name}.bgra').read_bytes()
     assert len(pixels) == 320 * 480 * 4
     rows = bytearray()
@@ -19,4 +19,4 @@ for name in ['boot', 'home', 'page2', 'page4', 'receive', 'pairing', 'settings',
             rows.extend([pixels[at + 2], pixels[at + 1], pixels[at]])
     png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 320, 480, 8, 2, 0, 0, 0))
     png += chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b'')
-    (out / f'native-four-page-{name}.png').write_bytes(png)
+    (out / f'native-safe-mode-{name}.png').write_bytes(png)
