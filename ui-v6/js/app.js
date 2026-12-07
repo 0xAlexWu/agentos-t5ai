@@ -1,4 +1,4 @@
-/* INJ Pass OS — iOS 7–10 style UI preview (original artwork). No dependencies, no build step. */
+/* INJ Pass Pro — iOS 7–10 style UI preview (original artwork). No dependencies, no build step. */
 (function(){
 'use strict';
 const W=320,H=480;
@@ -274,7 +274,7 @@ function curve(t){for(let i=1;i<BOOT_KEYS.length;i++){const a=BOOT_KEYS[i-1],b=B
 function showLayer(name){for(const k in layers){layers[k].style.display=k===name?(k==='boot'?'flex':'block'):'none'}layers.home.style.display=(name==='home'||name==='app')?'block':'none';layers.app.style.display=name==='app'?'block':'none'}
 INJ.boot=function(opt={}){
   INJ.clearTimers();resetAll();
-  const b=layers.boot;b.classList.remove('out');b.innerHTML=`<div class="b-word">INJ <b>Pass</b></div><div class="b-powered"><span>Powered by</span><img src="assets/injective-white.png" alt="Injective" width="112" height="22"></div><div class="b-start" id="bStart">AgentOS is starting…</div><div class="b-bar"><div class="b-fill" id="bFill"></div></div><div class="b-step" id="bStep"></div>`;
+  const b=layers.boot;b.classList.remove('out');b.innerHTML=`<div class="b-word">INJ <b>Pass Pro</b></div><div class="b-powered"><span>Powered by</span><img src="assets/injective-white.png" alt="Injective" width="112" height="22"></div><div class="b-start" id="bStart">SafeOS is starting…</div><div class="b-bar"><div class="b-fill" id="bFill"></div></div><div class="b-step" id="bStep"></div>`;
   showLayer('boot');setStatus(true);sbSetup(false);
   const fill=$('#bFill'),step=$('#bStep');
   const set=p=>{fill.style.width=(p*100).toFixed(2)+'%';let s='';for(const [t,txt] of BOOT_STEPS)if(p>=t)s=txt;step.textContent=s};
@@ -287,12 +287,12 @@ INJ.boot=function(opt={}){
 /* ================= SETUP / ACTIVATION ================= */
 const I18N={
 en:{
-  back:'Back', cont:'Continue', footer:'INJ Pass · AgentOS',
+  back:'Back', cont:'Continue', footer:'INJ Pass Pro · SafeOS',
   langTitle:'Language', langSub:'Choose the language for this device.',
   langEn:'English', langEnSub:'English',
   langZh:'简体中文', langZhSub:'Simplified Chinese',
   connTitle:'Activate with your phone',
-  connSub:'Activate by connecting your phone to INJ Pass.',
+  connSub:'Activate by connecting your phone to INJ Pass Pro.',
   wifi:'Same Wi-Fi network', wifiSub:'Find your phone on the local network',
   bt:'Bluetooth', btSub:'Connect to a nearby phone',
   qr:'Scan QR code', qrSub:'Use the on-board camera',
@@ -300,14 +300,14 @@ en:{
   phonesWifi:'Phones on Home-5G', phonesBt:'Nearby phones',
   pickPhone:'Pick your phone to continue.',
   foundNearby:'Found nearby',
-  alex:'Alex’s iPhone', alexWifi:'192.168.1.18 · INJ Pass app', alexBt:'Very close · −48 dBm',
-  otherWifi:'Living Room iPad', otherWifiSub:'192.168.1.31 · INJ Pass not running',
+  alex:'Alex’s iPhone', alexWifi:'192.168.1.18 · INJ Pass Pro app', alexBt:'Very close · −48 dBm',
+  otherWifi:'Living Room iPad', otherWifiSub:'192.168.1.31 · INJ Pass Pro not running',
   otherBt:'Unknown device', otherBtSub:'Far · −81 dBm',
   confirmTitle:'Confirm on phone', confirmSub:'Check that the code below matches the one on your phone.',
   waiting:'Waiting for phone…',
   pairedTitle:'Activated', pairedSub:'Your phone confirmed the activation.',
   viaWifi:'via Wi-Fi (LAN)', viaBt:'via Bluetooth LE', viaQr:'via QR code',
-  qrTitle:'Scan QR code', qrSubLong:'Open INJ Pass on your phone and show the pairing code to the camera.',
+  qrTitle:'Scan QR code', qrSubLong:'Open INJ Pass Pro on your phone and show the pairing code to the camera.',
   looking:'Looking for a QR code…', detected:'Code detected', connecting:'Connecting…',
   pinLenTitle:'PIN length', pinLenSub:'A longer PIN is harder to guess.',
   pin4:'4 digits', pin4s:'Quick unlock',
@@ -315,15 +315,15 @@ en:{
   pinC:'Custom length', pinCs:'8 to 16 digits',
   pinEnterTitle:n=>`Enter a ${n}-digit PIN`,
   pinEnterSub:'Unlocks this device. You can change it in Security.',
-  doneTitle:'You’re all set', doneSub:'INJ Pass is activated and linked to your phone.',
+  doneTitle:'You’re all set', doneSub:'INJ Pass Pro is activated and linked to your phone.',
   start:'Get Started'
 },
 zh:{
-  back:'返回', cont:'继续', footer:'INJ Pass · AgentOS',
+  back:'返回', cont:'继续', footer:'INJ Pass Pro · SafeOS',
   langTitle:'语言', langSub:'请选择此设备的显示语言。',
   langEn:'English', langEnSub:'英语',
   langZh:'简体中文', langZhSub:'Simplified Chinese',
-  connTitle:'通过手机连接 INJ Pass 进行激活',
+  connTitle:'通过手机连接 INJ Pass Pro 进行激活',
   connSub:'选择一种方式，将手机连接到本设备以完成激活。',
   wifi:'同一 Wi-Fi 网络', wifiSub:'在局域网中查找你的手机',
   bt:'蓝牙', btSub:'连接附近的手机',
@@ -332,14 +332,14 @@ zh:{
   phonesWifi:'Home-5G 上的设备', phonesBt:'附近的手机',
   pickPhone:'请选择你的手机以继续。',
   foundNearby:'已发现',
-  alex:'Alex 的 iPhone', alexWifi:'192.168.1.18 · INJ Pass 应用', alexBt:'很近 · −48 dBm',
-  otherWifi:'客厅 iPad', otherWifiSub:'192.168.1.31 · 未运行 INJ Pass',
+  alex:'Alex 的 iPhone', alexWifi:'192.168.1.18 · INJ Pass Pro 应用', alexBt:'很近 · −48 dBm',
+  otherWifi:'客厅 iPad', otherWifiSub:'192.168.1.31 · 未运行 INJ Pass Pro',
   otherBt:'未知设备', otherBtSub:'较远 · −81 dBm',
   confirmTitle:'在手机上确认', confirmSub:'请核对此处的验证码与手机上显示的是否一致。',
   waiting:'等待手机确认…',
   pairedTitle:'已激活', pairedSub:'手机已确认激活。',
   viaWifi:'通过 Wi-Fi（局域网）', viaBt:'通过蓝牙 LE', viaQr:'通过二维码',
-  qrTitle:'扫描二维码', qrSubLong:'在手机上打开 INJ Pass，并将配对码对准本机摄像头。',
+  qrTitle:'扫描二维码', qrSubLong:'在手机上打开 INJ Pass Pro，并将配对码对准本机摄像头。',
   looking:'正在寻找二维码…', detected:'已识别二维码', connecting:'正在连接…',
   pinLenTitle:'PIN 码长度', pinLenSub:'位数越长，越不容易被猜到。',
   pin4:'4 位', pin4s:'快速解锁',
@@ -347,7 +347,7 @@ zh:{
   pinC:'自定义长度', pinCs:'8 至 16 位',
   pinEnterTitle:n=>`输入 ${n} 位 PIN 码`,
   pinEnterSub:'用于解锁本设备，之后可在“安全”中更改。',
-  doneTitle:'一切就绪', doneSub:'INJ Pass 已激活，并已与你的手机连接。',
+  doneTitle:'一切就绪', doneSub:'INJ Pass Pro 已激活，并已与你的手机连接。',
   start:'开始使用'
 }};
 INJ.state.lang=store.get('lang')||'en';
@@ -406,7 +406,7 @@ function languagePage(){
 }
 function connectMethodPage(){
   if(INJ.realSetupPage)return INJ.realSetupPage();
-  return axPage({step:2,icon:'keypad',title:'Wallet module unavailable',sub:'Reload AgentOS to load the wallet module. No wallet has been created.',btn:null,body:''});
+  return axPage({step:2,icon:'keypad',title:'Wallet module unavailable',sub:'Reload SafeOS to load the wallet module. No wallet has been created.',btn:null,body:''});
 }
 function connectFlowPage(m){
   const via=m==='wifi'?'viaWifi':m==='bt'?'viaBt':'viaQr';
@@ -530,7 +530,7 @@ function setHomePage(next){
  $$('.home-page-dot').forEach((b,i)=>{b.classList.toggle('active',i===homePage);b.setAttribute('aria-current',i===homePage?'page':'false');});
 }
 INJ.showHome=function(animate){
- if(!INJ.realWalletReady){INJ.pendingHome=true;showLayer('boot');layers.boot.innerHTML='<div class="b-word">Loading AgentOS…</div>';return;}
+ if(!INJ.realWalletReady){INJ.pendingHome=true;showLayer('boot');layers.boot.innerHTML='<div class="b-word">Loading SafeOS…</div>';return;}
  homeSort.reset();INJ.clearTimers();sbSetup(false);showLayer('home');appNav?.clear();layers.app.innerHTML='';layers.app.classList.remove('on');layers.home.classList.remove('away');setStatus(false);appNav=null;INJ.homeShownAt=performance.now();
  layers.home.innerHTML=`<div class="wall"><i></i><i></i><i></i></div><div class="home-viewport"><div id="homePages">${homePages().map(p=>`<div class="home-page" role="group" aria-label="Home page ${p+1}"><div class="grid">${GRID.slice(p*HOME_SLOTS,(p+1)*HOME_SLOTS).map(id=>appBtn(id,0)).join('')}</div></div>`).join('')}</div></div><nav class="home-pagination" aria-label="Home pages">${homePages().map(p=>`<button class="home-page-dot" data-page="${p}" aria-label="Home page ${p+1}"></button>`).join('')}</nav>`;
  layers.home.classList.remove('home-in');$$('.app',layers.home).forEach(a=>{a.style.opacity=1;a.style.transform='none'});setHomePage(homePage);
@@ -899,7 +899,7 @@ pair(){return {title:'Phone',body:`<div class="center" style="padding:18px 0 4px
    ${group([cell({left:mini('phone','#62e5d6','#0fa7b4'),t:'Alex’s iPhone',s:'Connected · Bluetooth LE',right:'<span class="ok-dot"><svg viewBox="0 0 10 10"><path d="M1.5 5.3 4 7.8 8.6 2.4"/></svg></span>'}),cell({t:'Signal',v:'−52 dBm'}),cell({t:'Last sync',v:'Just now'})],'Paired Phone')}
    ${group([cell({t:'Pair New Phone…',tc:'var(--tint)',tap:1,id:'pn'}),cell({t:'Unpair',tc:'var(--red)',tap:1,id:'un'})],'', 'Transactions are always approved on your phone.')}`,
    mount(p){$('[data-id=un]',p).onclick=()=>alertBox({title:'Unpair “Alex’s iPhone”?',msg:'You will need to pair again to sign transactions.',buttons:[{t:'Cancel'},{t:'Unpair',cls:'red',bold:1}]});
-     $('[data-id=pn]',p).onclick=()=>alertBox({title:'Ready to Pair',msg:'Open INJ Pass on a new phone and scan the code from Settings → Activation.'})}}},
+     $('[data-id=pn]',p).onclick=()=>alertBox({title:'Ready to Pair',msg:'Open INJ Pass Pro on a new phone and scan the code from Settings → Activation.'})}}},
 security(){const sw=(on,id)=>`<div class="switch ${on?'on':''}" data-sw="${id}"></div>`;
   return {title:'Security',body:group([cell({left:mini('security','#555c72','#1c2030'),t:'Require PIN',right:sw(1,'pin')}),cell({t:'Auto-Lock',v:'30 seconds',chev:1,tap:1}),cell({t:'Change PIN',chev:1,tap:1,id:'chg'}),cell({t:'Hide Balances on Lock',right:sw(0,'hide')})],'Device','Private keys never leave your phone. This device can only display data and relay signing requests.')+group([cell({t:'Erase Device',tc:'var(--red)',tap:1,id:'er'})],'Danger Zone')+'<div style="height:12px"></div>',
    mount(p){$$('.switch',p).forEach(s=>s.onclick=()=>s.classList.toggle('on'));
@@ -907,7 +907,7 @@ security(){const sw=(on,id)=>`<div class="switch ${on?'on':''}" data-sw="${id}">
      $('[data-id=er]',p).onclick=()=>alertBox({title:'Erase Device?',msg:'This removes the pairing and PIN from this device. Your wallet stays safe on your phone.',buttons:[{t:'Cancel'},{t:'Erase',cls:'red',bold:1,fn:()=>{INJ.closeApp();store.set('activated','0');INJ.state.activated=false}}]})}}},
 network(){let h=118204331,iv;return {title:'Network',body:group([cell({left:mini('network','#93a4ff','#4a5de0'),t:'Injective Mainnet',s:'injective-1',right:'<span class="up" style="font-size:13px">● Synced</span>'}),cell({t:'Block Height',v:'<span id="nBlk">#'+h.toLocaleString('en-US')+'</span>'}),cell({t:'Gas Price',v:'0.16 Gwei'}),cell({t:'Latency',v:'128 ms'})],'Chain')+group([cell({left:mini('wifi','#4fc3ff','#1a7ae6'),t:'Wi-Fi',v:'Home-5G',chev:1,tap:1}),cell({t:'IP Address',v:'192.168.1.42'}),cell({t:'Signal',v:'Excellent'})],'Connection')+'<div style="height:12px"></div>',
    mount(p){iv=setInterval(()=>{h++;const e=$('#nBlk',p);if(e)e.textContent='#'+h.toLocaleString('en-US')},700)},unmount(){clearInterval(iv)}}},
-about(){return {title:'About',body:`<div class="center" style="padding:18px 0 0"><img src="assets/logo.svg" width="64" style="filter:drop-shadow(0 4px 10px rgba(10,100,255,.3))"><div style="font-size:19px;font-weight:300;margin-top:8px">INJ <b style="font-weight:600">Pass</b> OS</div><div style="font-size:12px;color:var(--fg2)">Version 0.2.0 (development preview)</div></div>${group([cell({t:'Model',v:'T5AI-Board'}),cell({t:'Display',v:'3.5″ 320×480'}),cell({t:'Driver / Touch',v:'ILI9488 / GT1151'}),cell({t:'Memory',v:'16 MB PSRAM'}),cell({t:'Serial',v:'Unavailable in browser'})],'Device')+group([cell({t:'Legal',chev:1,tap:1,id:'legal'}),cell({t:'Open-source Licenses',chev:1,tap:1,id:'licenses'})]) }<div style="height:12px"></div>`,mount(p){$('[data-id=legal]',p).onclick=()=>navPush({title:'Legal',body:'<div class="wallet-app-content"><h2>Development preview</h2><p>This software has not been audited as a production wallet. Source and license terms are available in the project repository.</p></div>'});$('[data-id=licenses]',p).onclick=()=>navPush({title:'Open-source Licenses',body:'<div class="wallet-app-content"><h2>Third-party notices</h2><p>Cryptography: scure and noble (MIT). QR generation: Kazuhiko Arase (MIT). Firmware UI: LVGL and Project Nayuki (MIT), TuyaOpen (Apache-2.0).</p><a href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Read full browser notices ↗</a></div>'});}}},
+about(){return {title:'About',body:`<div class="center" style="padding:18px 0 0"><img src="assets/logo.svg" width="64" style="filter:drop-shadow(0 4px 10px rgba(10,100,255,.3))"><div style="font-size:19px;font-weight:300;margin-top:8px">INJ <b style="font-weight:600">Pass Pro</b> OS</div><div style="font-size:12px;color:var(--fg2)">Version 0.2.0 (development preview)</div></div>${group([cell({t:'Model',v:'T5AI-Board'}),cell({t:'Display',v:'3.5″ 320×480'}),cell({t:'Driver / Touch',v:'ILI9488 / GT1151'}),cell({t:'Memory',v:'16 MB PSRAM'}),cell({t:'Serial',v:'Unavailable in browser'})],'Device')+group([cell({t:'Legal',chev:1,tap:1,id:'legal'}),cell({t:'Open-source Licenses',chev:1,tap:1,id:'licenses'})]) }<div style="height:12px"></div>`,mount(p){$('[data-id=legal]',p).onclick=()=>navPush({title:'Legal',body:'<div class="wallet-app-content"><h2>Development preview</h2><p>This software has not been audited as a production wallet. Source and license terms are available in the project repository.</p></div>'});$('[data-id=licenses]',p).onclick=()=>navPush({title:'Open-source Licenses',body:'<div class="wallet-app-content"><h2>Third-party notices</h2><p>Cryptography: scure and noble (MIT). QR generation: Kazuhiko Arase (MIT). Firmware UI: LVGL and Project Nayuki (MIT), TuyaOpen (Apache-2.0).</p><a href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Read full browser notices ↗</a></div>'});}}},
 pay(){return {title:'Pay',body:`<div class="payhead"><div><div style="font-size:11px;opacity:.85;letter-spacing:.4px">COFFEE LAB</div><div class="amt2">4.80 USDT</div></div><svg viewBox="12 12 36 36" style="width:34px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;opacity:.9">${G.pay}</svg></div>
    <div class="ripple" style="height:170px;margin-top:6px"><i></i><i></i><i></i><div class="core"><svg viewBox="12 12 36 36">${G.pay}</svg></div></div>
    <div class="center" style="font-weight:600;margin-top:-8px">Hold near the reader</div><div class="center" style="font-size:12px;color:var(--fg2);margin:3px 0 12px">Approve the payment on your phone</div>
@@ -930,7 +930,7 @@ settings(){
      const r=$('#brt',p);r.oninput=()=>{r.style.setProperty('--p',r.value+'%');screen.style.filter=`brightness(${.55+r.value/222})`};
      $('[data-id=wifi]',p).onclick=()=>openSub('network');
      $('[data-id=ab]',p).onclick=()=>openSub('about');
-     $('[data-id=rs]',p).onclick=()=>alertBox({title:'Restart INJ Pass?',buttons:[{t:'Cancel'},{t:'Restart',bold:1,fn:()=>INJ.boot()}]});
+     $('[data-id=rs]',p).onclick=()=>alertBox({title:'Restart INJ Pass Pro?',buttons:[{t:'Cancel'},{t:'Restart',bold:1,fn:()=>INJ.boot()}]});
      $('[data-id=ra]',p).onclick=()=>INJ.showLock?.();}}}
 
 };

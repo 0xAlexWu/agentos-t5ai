@@ -1,5 +1,5 @@
 // UI-only state. Hardware adapters must verify radio shutdown before claiming isolation.
-export function createControlState(preview=true){return {preview,cold:false,wifi:true,bluetooth:true,beforeCold:null,notifications:[{title:preview?'Welcome to AgentOS':'Device controls',message:preview?'Your AgentOS is ready.':'Hardware radio controls require native integration.'}]};}
+export function createControlState(preview=true){return {preview,cold:false,wifi:true,bluetooth:true,beforeCold:null,notifications:[{title:preview?'Welcome to SafeOS':'Device controls',message:preview?'Your SafeOS is ready.':'Hardware radio controls require native integration.'}]};}
 export function controlTransition(state,event){
  if(event==='clear')return {...state,notifications:[]};
  if(!state.preview)return state;

@@ -1,10 +1,10 @@
-# AgentOS / Tuya T5AI V102
+# SafeOS / Tuya T5AI V102
 
 Native LVGL 9 offline UI prototype for the user's T5-BOARD_V102 and T5-BOARD-35565LCD. Official board driver: ILI9488 RGB565, GT1151 touch, native 320 × 480 portrait coordinates. This firmware source is independent of the existing AI Passport ESP32-C3 firmware.
 
 ## Implemented
 
-- Black startup screen, glass prism, larger INJ Pass wordmark, Powered by Injective line and silver progress bar. The supplied white PNG logo retains its original colors and aspect ratio; native artwork is rasterized once at 112 × 22 pixels.
+- Black startup screen, glass prism, larger INJ Pass Pro wordmark, Powered by Injective line and silver progress bar. The supplied white PNG logo retains its original colors and aspect ratio; native artwork is rasterized once at 112 × 22 pixels.
 - Dark wallpaper and app colors by default for a fresh configuration; saved wallpaper choices remain respected.
 - Three centered pages with a 3-row × 2-column grid of 88-pixel icons per page; touchscreen paging. The last page contains four icons.
 - Native long-press dragging and cross-page dragging after holding at an edge.
@@ -51,7 +51,7 @@ cmake --build artifacts/host-build
 artifacts/host-build/agentos_host_check
 ```
 
-The host harness uses the real bundled LVGL and real AgentOS UI C source with minimal vendor/board stubs. It renders to a 320 × 480 framebuffer and feeds pointer input through LVGL's own input device. Hardware-specific display, threading, KV flash, and timing require separate device validation. Preview PNGs are in `validation/`.
+The host harness uses the real bundled LVGL and real SafeOS UI C source with minimal vendor/board stubs. It renders to a 320 × 480 framebuffer and feeds pointer input through LVGL's own input device. Hardware-specific display, threading, KV flash, and timing require separate device validation. Preview PNGs are in `validation/`.
 
 ## Current status
 

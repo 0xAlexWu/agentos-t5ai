@@ -1,6 +1,6 @@
-# AgentOS for Tuya T5AI
+# SafeOS for Tuya T5AI
 
-INJ Pass 风格的嵌入式桌面原型，目标硬件为 **T5-BOARD_V102 + T5-BOARD-35565LCD**：ILI9488 显示、GT1151 触摸、320 × 480 竖屏。
+INJ Pass Pro 风格的嵌入式桌面原型，目标硬件为 **T5-BOARD_V102 + T5-BOARD-35565LCD**：ILI9488 显示、GT1151 触摸、320 × 480 竖屏。
 
 包含黑底品牌开机（Powered by Injective）、默认深色桌面及可选白色水滴背景、每页三行两列、共三页；支持左右滑动、长按排序、跨页拖动、壁纸选择。左上角固定显示 Safe Mode，已移除问候文案与音效设置。桌面 About 已替换为手机配对，设备信息与许可说明收进 Settings。
 
@@ -24,10 +24,10 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory ui-v6
 
 ## 两个开发 Track
 
-- **体验固件 UI**：`http://localhost:8765/tracks/experience/?screen=home&app=pay&scale=1`。产品界面移除调试标签；Pay 支持 Visa / Mastercard、卡片充值与独立美元余额、终端触碰、PIN 确认、翻转与圆环动画、扣款回执。体验 PIN 为 `1234`，仅接受卡名和尾号，不接入银行或真实资金。卡片与余额在当前页面会话内保留，刷新重置。
+- **体验固件 UI**：`http://localhost:8765/tracks/experience/?screen=home&app=pay&scale=1`。产品界面移除调试标签；Pay 支持 Visa / Mastercard、卡片充值与独立美元余额、终端触碰、PIN 确认、翻转与圆环动画、扣款回执。初始体验 PIN 为 `1234`，设置设备 PIN 后锁屏及 Pay 使用新 PIN，仅接受卡名和尾号，不接入银行或真实资金。卡片与余额在当前页面会话内保留，刷新重置。
 - **真实固件开发**：`http://localhost:8765/tracks/real/`。保留真实钱包加密与锁屏路径；未接入银行卡/NFC 支付，也不加载体验 Pay 的账本。
 
-这是运行时和源码职责的拆分，尚未生成两个新的 T5AI 二进制或烧录设备。锁屏图标统一为锁，标题改为 **INJ Pass is locked**。
+这是运行时和源码职责的拆分，尚未生成两个新的 T5AI 二进制或烧录设备。锁屏图标统一为锁，标题改为 **INJ Pass Pro is locked**。
 
 ### 展示用 Wi-Fi / Snowflake / 激活
 
@@ -41,9 +41,9 @@ Settings → Wi-Fi 已加入截图中的四个网络，可点击连接、切换�
 
 ## 钱包模式的激活与锁屏
 
-模拟器将未激活、已激活但锁定、已解锁区分为三个状态。激活页只有 Create Wallet / Connect INJ Pass；本地已有加密钱包就视为已激活。旧钱包首次使用原钱包密码验证后设置六位设备 PIN，之后重启进入 PIN 锁屏。Flow 新增 Lock Screen，Home 和主界面 URL 都经过状态检查。
+模拟器将未激活、已激活但锁定、已解锁区分为三个状态。激活页只有 Create Wallet / Connect INJ Pass Pro；本地已有加密钱包就视为已激活。旧钱包首次使用原钱包密码验证后设置六位设备 PIN，之后重启进入 PIN 锁屏。Flow 新增 Lock Screen，Home 和主界面 URL 都经过状态检查。
 
-设备 PIN 使用随机盐和 PBKDF2 校验，只解锁浏览器界面；钱包恢复词仍由原钱包密码和 AES-GCM 保护。此浏览器锁不等同于硬件安全存储或防篡改。Connect INJ Pass 先显示数据线示意，再由用户主动打开真实网页授权；原生 USB 数据线配对仍待集成。
+设备 PIN 使用随机盐和 PBKDF2 校验，只解锁浏览器界面；钱包恢复词仍由原钱包密码和 AES-GCM 保护。此浏览器锁不等同于硬件安全存储或防篡改。Connect INJ Pass Pro 先显示数据线示意，再由用户主动打开真实网页授权；原生 USB 数据线配对仍待集成。
 
 开机已使用新提供的白色 Injective PNG，按比例缩至 112 × 22 像素。原生固件更新了该开机资源；浏览器激活、钱包和 PIN 流程尚未移植到 C 固件。
 
@@ -74,9 +74,9 @@ bash firmware/tools/build.sh
 
 ## 旧版激活流程（保留参考，ag-os-preview）
 
-新增欢迎、语言、网络状态、加密解锁、INJ Pass 钱包和 Chat 设置，完成后进入桌面。激活资料使用 AES-256-GCM 加密；这不是固件加密，也不在本地创建私钥。真实钱包授权需要 INJ Pass 部署允许当前页面的 origin。
+新增欢迎、语言、网络状态、加密解锁、INJ Pass Pro 钱包和 Chat 设置，完成后进入桌面。激活资料使用 AES-256-GCM 加密；这不是固件加密，也不在本地创建私钥。真实钱包授权需要 INJ Pass Pro 部署允许当前页面的 origin。
 
-当前发送尚未打通：现有连接协议不返回签名网络，因此本地发送保持禁用，可跳转 INJ Pass 完成。Wi-Fi/BLE 仍待开发板驱动接入。上述改动尚未移植至原生 C 固件。[详细实现与限制](ag-os-preview/ACTIVATION.md)。
+当前发送尚未打通：现有连接协议不返回签名网络，因此本地发送保持禁用，可跳转 INJ Pass Pro 完成。Wi-Fi/BLE 仍待开发板驱动接入。上述改动尚未移植至原生 C 固件。[详细实现与限制](ag-os-preview/ACTIVATION.md)。
 
 ## 旧版本地网页预览（保留参考）
 
@@ -127,4 +127,4 @@ SDK、依赖缓存、虚拟环境、原始前后端 ZIP 和编译中间文件不
 | T5AI platform | `5d1ec7d11659e59b7d90e2d041bfdccd628b9d4e` |
 | TuyaOpen Core | `2948cf1c4d84c79dc676e4252526603932e0d75e` |
 
-INJ Pass 品牌资源来自用户提供的项目；SDK 及其依赖保留各自原有许可证。本仓库未额外授予品牌资产的使用许可。
+INJ Pass Pro 品牌资源来自用户提供的项目；SDK 及其依赖保留各自原有许可证。本仓库未额外授予品牌资产的使用许可。

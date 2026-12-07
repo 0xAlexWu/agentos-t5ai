@@ -1,4 +1,4 @@
-/* INJ Pass OS — skeuomorphic home icons (original artwork, iOS 6-era richness, no Apple assets).
+/* INJ Pass Pro OS — skeuomorphic home icons (original artwork, iOS 6-era richness, no Apple assets).
    Light source: top-left. Every icon is a small material scene inside a common rounded-square tile.
    Exposes window.INJ_ICON_DEFS (shared <defs>) and window.INJ_ICONS (id -> inner SVG, 60x60). */
 (function(){

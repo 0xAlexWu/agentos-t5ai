@@ -1,4 +1,4 @@
-import {activationCards,cableArtwork} from './shared-ui.mjs';
+import {activationCards,cableArtwork,welcomePage} from './shared-ui.mjs?v=safeos4';
 import {addressQr,receiveAddresses} from './receive-lib.mjs';
 import {PIN_KEY,ATTEMPTS_KEY,createPinRecord,checkDevicePin,devicePhase} from './device-lock.mjs';
 import {STORAGE_KEY} from './wallet-lib.mjs';
@@ -10,7 +10,7 @@ let activeRecord=null,connectedWallet=null,connector=null,creating=false;
 try{activeRecord=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');}catch{}
 const api=INJ.setupAPI;
 const field=(id,title,placeholder)=>`<label class="wallet-field">${title}<input id="${id}" type="password" autocomplete="new-password" minlength="10" maxlength="256" placeholder="${placeholder}" required></label>`;
-const error=(p,e)=>{$('.wallet-error',p).textContent=e.message||String(e);};
+const error=(p,e)=>{$('.wallet-error',p).textContent=String(e.message||e).replace(/INJ Pass(?! Pro)/g,'INJ Pass Pro').replace(/AgentOS/g,'SafeOS');};
 function workerJob(operation,data){return new Promise((resolve,reject)=>{
  const worker=new Worker('js/wallet-worker.mjs',{type:'module'}),id=crypto.randomUUID();
  const timer=setTimeout(()=>{worker.terminate();reject(Error('Wallet operation timed out. No automatic retry.'));},120000);
@@ -35,13 +35,13 @@ function pinSetupPage(){return enrollment(api.axPage({step:6,noback:true,icon:'s
  const a=$('#pin-new',p),b=$('#pin-confirm',p),button=$('#axGo',p);if(button.disabled)return;
  if(!/^\d{6}$/.test(a.value)){error(p,Error('Choose a six-digit PIN.'));return;}if(a.value!==b.value){error(p,Error('PINs do not match.'));return;}
  button.disabled=true;const pin=a.value;a.value=b.value='';const epoch=sessionEpoch;
- try{const record=await createPinRecord(pin,context());if(!onTop(p)||epoch!==sessionEpoch)return;localStorage.setItem(PIN_KEY,JSON.stringify(record));localStorage.removeItem(ATTEMPTS_KEY);enterHome();}catch(e){error(p,e);}finally{button.disabled=false;}
+ try{const record=await createPinRecord(pin,context());if(!onTop(p)||epoch!==sessionEpoch)return;localStorage.setItem(PIN_KEY,JSON.stringify(record));localStorage.removeItem(ATTEMPTS_KEY);api.show(welcomePage(()=>{if(epoch===sessionEpoch)enterHome();}));}catch(e){error(p,e);}finally{button.disabled=false;}
  };}}));}
 function verifyWalletPage(){return enrollment(api.axPage({step:6,noback:true,icon:'security',title:'Unlock device',sub:'Already activated. Verify your wallet password once to set a device PIN.',btn:'Verify wallet',body:`${field('wallet-verify','Wallet password','Your existing wallet password')}<p class="wallet-note">Your wallet and recovery phrase will stay unchanged.</p><p class="wallet-error" role="alert"></p>`,mount(p){$('#axGo',p).onclick=async()=>{
  const button=$('#axGo',p);if(button.disabled)return;button.disabled=true;const input=$('#wallet-verify',p),password=input.value;input.value='';const epoch=sessionEpoch;
  try{const opened=await workerJob('unlock',{record:activeRecord,password});opened.mnemonic='';if(onTop(p)&&epoch===sessionEpoch)api.push(pinSetupPage());}catch(e){error(p,e);}finally{button.disabled=false;}
  };}}));}
-function lockPage(){return {title:'Locked',nav:false,cls:'device-lock dark',body:`<div class="lock-content"><div class="lock-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="21" width="28" height="22" rx="6"/><path d="M16 21V13a8 8 0 0 1 16 0v8"/><circle cx="24" cy="32" r="2"/></svg></div><h1>INJ Pass is locked</h1><p>Enter your device PIN</p><input id="device-pin" class="pin-entry" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" aria-label="Device PIN"><div class="lock-keypad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button type="button" data-digit="${k}" aria-label="${k==='⌫'?'Delete':k}">${k}</button>`:'<span></span>').join('')}</div><p class="wallet-error" role="alert"></p><button class="btn lock-unlock" id="device-unlock">Unlock</button><button class="lock-recover" id="device-recover">${hasLocal()?'Verify wallet password instead':'Reconnect INJ Pass'}</button></div>`,mount(p){
+function lockPage(){return {title:'Locked',nav:false,cls:'device-lock dark',body:`<div class="lock-content"><div class="lock-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="21" width="28" height="22" rx="6"/><path d="M16 21V13a8 8 0 0 1 16 0v8"/><circle cx="24" cy="32" r="2"/></svg></div><h1>INJ Pass Pro is locked</h1><p>Enter your device PIN</p><input id="device-pin" class="pin-entry" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" aria-label="Device PIN"><div class="lock-keypad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button type="button" data-digit="${k}" aria-label="${k==='⌫'?'Delete':k}">${k}</button>`:'<span></span>').join('')}</div><p class="wallet-error" role="alert"></p><button class="btn lock-unlock" id="device-unlock">Unlock</button><button class="lock-recover" id="device-recover">${hasLocal()?'Verify wallet password instead':'Reconnect INJ Pass Pro'}</button></div>`,mount(p){
  const input=$('#device-pin',p),button=$('#device-unlock',p);p.querySelectorAll('[data-digit]').forEach(b=>b.onclick=()=>{input.value=b.dataset.digit==='⌫'?input.value.slice(0,-1):(input.value+b.dataset.digit).slice(0,6);});
  input.oninput=()=>{input.value=input.value.replace(/\D/g,'').slice(0,6);};
  button.onclick=async()=>{if(button.disabled)return;const pin=input.value;input.value='';if(!/^\d{6}$/.test(pin)){error(p,Error('Enter your six-digit PIN.'));return;}button.disabled=true;const epoch=sessionEpoch;
@@ -56,12 +56,12 @@ async function connectAuthorized(){
  connectedWallet=w;if(!hasLocal()){pairedRecord={address:w.address};localStorage.setItem(PAIRED_KEY,JSON.stringify(pairedRecord));}syncState();return w;
  }finally{connectingRemote=false;}
 }
-function connectPage(pinVerified=false){return api.axPage({cls:'connect-stage',step:3,icon:'pair',title:'Connect INJ Pass',sub:'Connect and approve in your INJ Pass wallet.',btn:'Open INJ Pass',body:`${cableArtwork()}<p class="wallet-note">In wallet mode, INJ Pass opens for secure web authorization. USB cable pairing requires device integration.</p><p class="wallet-error" role="alert"></p>`,mount(p){$('#axGo',p).onclick=async()=>{
- const b=$('#axGo',p);if(b.disabled)return;b.disabled=true;b.textContent='Waiting for INJ Pass…';
- try{await connectAuthorized();if(!onTop(p))return;if(pinVerified&&savedPin())enterHome();else api.push(pinSetupPage());}catch(e){error(p,e);}finally{b.disabled=false;b.textContent='Open INJ Pass';}
+function connectPage(pinVerified=false){return api.axPage({cls:'connect-stage',step:3,icon:'pair',title:'Connect INJ Pass Pro',sub:'Connect and approve in your INJ Pass Pro wallet.',btn:'Open INJ Pass Pro',body:`${cableArtwork()}<p class="wallet-note">In wallet mode, INJ Pass Pro opens for secure web authorization. USB cable pairing requires device integration.</p><p class="wallet-error" role="alert"></p>`,mount(p){$('#axGo',p).onclick=async()=>{
+ const b=$('#axGo',p);if(b.disabled)return;b.disabled=true;b.textContent='Waiting for INJ Pass Pro…';
+ try{await connectAuthorized();if(!onTop(p))return;if(pinVerified&&savedPin())enterHome();else api.push(pinSetupPage());}catch(e){error(p,e);}finally{b.disabled=false;b.textContent='Open INJ Pass Pro';}
  };}});}
 INJ.showLock=()=>{sessionEpoch++;sessionUnlocked=false;connectedWallet=null;connector?.disconnect();syncState();
- if(!activated()){api.show({title:'Not activated',nav:false,cls:'device-lock dark',body:'<div class="lock-content"><h1>Set up AgentOS</h1><p>This device has not been activated.</p><button class="btn" id="lock-activate">Activate</button></div>',mount(p){$('#lock-activate',p).onclick=()=>rawSetup();}});return;}
+ if(!activated()){api.show({title:'Not activated',nav:false,cls:'device-lock dark',body:'<div class="lock-content"><h1>Set up SafeOS</h1><p>This device has not been activated.</p><button class="btn" id="lock-activate">Activate</button></div>',mount(p){$('#lock-activate',p).onclick=()=>rawSetup();}});return;}
  api.show(savedPin()?lockPage():hasLocal()?verifyWalletPage():connectPage(false));
 };
 INJ.showHome=animate=>{syncState();if(!activated()){rawSetup();return;}if(!sessionUnlocked){INJ.showLock();return;}rawHome(animate);};
@@ -72,7 +72,7 @@ INJ.routeAfterBoot=()=>{syncState();activated()?INJ.showLock():rawSetup();};
 
 INJ.realSetupPage=function(){
  const already=activated();
- return api.axPage({step:2,icon:'keypad',title:'Activate AgentOS',sub:'Create a new wallet or connect your INJ Pass.',btn:null,body:`${activationCards(already)}<p class="wallet-error" role="alert"></p>`,mount(p){$('#wallet-new',p).onclick=()=>{if(!activated())api.push(createPage());};$('#wallet-link',p).onclick=()=>{if(!activated())api.push(connectPage());};}});
+ return api.axPage({step:2,icon:'keypad',title:'Activate SafeOS',sub:'Create a new wallet or connect your INJ Pass Pro.',btn:null,body:`${activationCards(already)}<p class="wallet-error" role="alert"></p>`,mount(p){$('#wallet-new',p).onclick=()=>{if(!activated())api.push(createPage());};$('#wallet-link',p).onclick=()=>{if(!activated())api.push(connectPage());};}});
 };
 async function microphoneSample(){
  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});let ctx;
@@ -100,7 +100,7 @@ function backupPage(draft){return api.axPage({step:5,icon:'keypad',title:'Back u
  };},unmount(){draft.mnemonic='';}});}
 const current=()=>sessionUnlocked?(connectedWallet||(activeRecord?{address:activeRecord.address,injectiveAddress:activeRecord.injectiveAddress}:null)):null;
 function simple(title,body,mount){return {title,body:`<div class="wallet-app-content">${body}</div>`,mount};}
-const noWallet=()=>simple('Wallet','<h2>No wallet connected</h2><p>Create a wallet in Activation or authorize INJ Pass.</p><button class="btn dark" id="wallet-setup">Set up wallet</button>',p=>{$('#wallet-setup',p).onclick=()=>{INJ.closeApp();INJ.showSetup();};});
+const noWallet=()=>simple('Wallet','<h2>No wallet connected</h2><p>Create a wallet in Activation or authorize INJ Pass Pro.</p><button class="btn dark" id="wallet-setup">Set up wallet</button>',p=>{$('#wallet-setup',p).onclick=()=>{INJ.closeApp();INJ.showSetup();};});
 INJ.registerApp('assets',()=>{
  const w=current();if(!w)return noWallet();return simple('Assets',`<p class="wallet-note">Injective EVM mainnet · live balance</p><h1 id="live-balance">— INJ</h1><p class="wallet-address">${esc(w.address)}</p><p id="live-state">Reading network…</p><p class="wallet-note">Generated addresses have zero balance until funded. This preview has not been audited as a production wallet.</p>`,async p=>{
  try{
@@ -124,7 +124,7 @@ INJ.registerApp('receive',()=>{
   };
  });
 });
-INJ.registerApp('pair',()=>simple('Pairing',`<h2>Pair with INJ Pass</h2><p>${connectedWallet?'INJ Pass wallet authorized for this browser session.':'No phone or INJ Pass wallet connected.'}</p>${connectedWallet?`<p class="wallet-address">${esc(connectedWallet.address)}</p><button class="btn dark" id="pair-disconnect">Disconnect INJ Pass</button>`:'<button class="btn dark" id="pair-connect">Connect INJ Pass</button>'}<p class="wallet-note">Wallet authorization uses the INJ Pass web connector. Native Bluetooth phone pairing is not connected in this preview.</p><p class="wallet-error" role="alert"></p>`,p=>{
+INJ.registerApp('pair',()=>simple('Pairing',`<h2>Pair with INJ Pass Pro</h2><p>${connectedWallet?'INJ Pass Pro wallet authorized for this browser session.':'No phone or INJ Pass Pro wallet connected.'}</p>${connectedWallet?`<p class="wallet-address">${esc(connectedWallet.address)}</p><button class="btn dark" id="pair-disconnect">Disconnect INJ Pass Pro</button>`:'<button class="btn dark" id="pair-connect">Connect INJ Pass Pro</button>'}<p class="wallet-note">Wallet authorization uses the INJ Pass Pro web connector. Native Bluetooth phone pairing is not connected in this preview.</p><p class="wallet-error" role="alert"></p>`,p=>{
  const disconnect=$('#pair-disconnect',p);if(disconnect)disconnect.onclick=()=>{connector?.disconnect();connectedWallet=null;INJ.closeApp();};
  const connect=$('#pair-connect',p);if(connect)connect.onclick=async()=>{connect.disabled=true;try{await connectAuthorized();INJ.closeApp();}catch(e){error(p,e);}finally{connect.disabled=false;}};
 }));

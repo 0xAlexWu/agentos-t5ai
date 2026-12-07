@@ -79,14 +79,14 @@ static lv_obj_t *button(lv_obj_t *parent, const char *text, int x, int y, int wi
 static void save_preferences(void)
 {
     if (kv_ready && tal_kv_set(PREF_KEY, (const uint8_t *)&prefs, sizeof(prefs)) != OPRT_OK)
-        PR_ERR("AgentOS preference write failed");
+        PR_ERR("SafeOS preference write failed");
 }
 static void restore_preferences(void)
 {
     agentos_defaults(&prefs);
     /* Official TuyaOpen sample KV configuration; only our own key is written. */
     kv_ready = tal_kv_init(&(tal_kv_cfg_t){.seed="vmlkasdh93dlvlcy",.key="dflfuap134ddlduq"}) == OPRT_OK;
-    if (!kv_ready) { PR_ERR("AgentOS preferences unavailable; using RAM defaults"); return; }
+    if (!kv_ready) { PR_ERR("SafeOS preferences unavailable; using RAM defaults"); return; }
     uint8_t *data = NULL; size_t length = 0;
     if (tal_kv_get(PREF_KEY, &data, &length) == OPRT_OK) {
         if (length == sizeof(prefs)) {
@@ -393,7 +393,7 @@ static void open_app(unsigned id)
         panel("Address Book","No contacts saved on this device.",35);
         break;
     case 8:
-        panel("Multisig","Connect your INJ Pass vault to manage approvals.",35);
+        panel("Multisig","Connect your INJ Pass Pro vault to manage approvals.",35);
         break;
     case 9:
         panel("Security","Wallet encryption and signing are not connected in this UI build.",35);
@@ -402,7 +402,7 @@ static void open_app(unsigned id)
         panel("Network","Wi-Fi and Bluetooth drivers are not connected to this UI build.",35);
         break;
     case 11:
-        panel("Pair your phone","Open INJ Pass on your phone. Device pairing transport is not connected yet.",35);
+        panel("Pair your phone","Open INJ Pass Pro on your phone. Device pairing transport is not connected yet.",35);
         panel("Connection status","Not paired. No phone has been authorized.",145);
         break;
     case 12:
@@ -424,7 +424,7 @@ static void open_app(unsigned id)
             lv_obj_set_style_border_opa(choice,i==prefs.wallpaper?220:60,0);
         }
         button(body,"Edit Home Screen",0,233,280,edit_event,NULL);
-        panel("About AgentOS","Version 0.2.0 development / T5AI V102",435);
+        panel("About SafeOS","Version 0.2.0 development / T5AI V102",435);
         panel("Device","3.5 inch 320 x 480 / ILI9488 + GT1151 / 16 MB PSRAM",545);
         panel("Serial number","Unavailable until the board identity service is connected.",655);
         button(body,"Legal",0,765,134,legal_event,NULL);
@@ -490,8 +490,8 @@ static void start_ui(void)
     lv_obj_set_style_text_color(lv_screen_active(),lv_color_hex(0xeeeaf6),0);
     lv_obj_set_style_text_font(lv_screen_active(),&lv_font_montserrat_14,0);
     lv_obj_t *prism=lv_image_create(lv_screen_active());lv_image_set_src(prism,&agentos_prism);lv_obj_set_pos(prism,95,112);
-    lv_obj_t *brand=label(lv_screen_active(),"INJ Pass",0,253,320,&lv_font_montserrat_28);lv_obj_set_style_text_align(brand,LV_TEXT_ALIGN_CENTER,0);
-    lv_obj_t *starting=label(lv_screen_active(),"AgentOS is starting...",0,354,320,&lv_font_montserrat_12);lv_obj_set_style_text_align(starting,LV_TEXT_ALIGN_CENTER,0);
+    lv_obj_t *brand=label(lv_screen_active(),"INJ Pass Pro",0,253,320,&lv_font_montserrat_28);lv_obj_set_style_text_align(brand,LV_TEXT_ALIGN_CENTER,0);
+    lv_obj_t *starting=label(lv_screen_active(),"SafeOS is starting...",0,354,320,&lv_font_montserrat_12);lv_obj_set_style_text_align(starting,LV_TEXT_ALIGN_CENTER,0);
     lv_obj_t *powered=label(lv_screen_active(),"Powered by",62,309,76,&lv_font_montserrat_12);
     lv_obj_set_style_text_color(powered,lv_color_hex(0xb8bbc3),0);
     lv_obj_t *injective=lv_image_create(lv_screen_active());lv_image_set_src(injective,&agentos_injective_brand);lv_obj_set_pos(injective,147,305);
@@ -510,7 +510,7 @@ static void restart_event(lv_event_t *e) { (void)e;lv_async_call(restart_async,N
 static void user_main(void)
 {
     tal_log_init(TAL_LOG_LEVEL_NOTICE,4096,(TAL_LOG_OUTPUT_CB)tkl_log_output);
-    PR_NOTICE("AgentOS %s / T5AI V102 / 35565LCD / offline UI",PROJECT_VERSION);
+    PR_NOTICE("SafeOS %s / T5AI V102 / 35565LCD / offline UI",PROJECT_VERSION);
     restore_preferences();
     if(board_register_hardware()!=OPRT_OK) {PR_ERR("Hardware registration failed");return;}
     lv_vendor_init(DISPLAY_NAME);
