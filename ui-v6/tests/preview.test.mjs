@@ -20,7 +20,7 @@ function load(search='?screen=home'){
  const INJ={state:{},decorateApps:()=>{},registerApp:(id,f)=>apps[id]=f,showHome:()=>seen.home++,showSetup:()=>seen.setup++,setupAPI:{axPage:p=>p,push:p=>seen.page=p,show:p=>seen.page=p}};
  const forbidden=()=>{throw Error('Preview accessed wallet storage or external hardware/network');};
  const source=fs.readFileSync(new URL('../js/preview.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace('export const DEMO_ADDRESS','const DEMO_ADDRESS');
- const sandbox={mountSendKeyboard:()=>seen.keyboard++,window:{INJ},document:{querySelector:s=>nodes[s]||=({})},localStorage:new Proxy({},{get:forbidden}),fetch:forbidden,Worker:forbidden,navigator:new Proxy({},{get:forbidden}),location:{search},URLSearchParams,ExperiencePin,pinSetupPage,experienceLockPage,welcomePage,registerExperienceDevice,registerExperiencePay,activationCards,cableArtwork,receiveAddresses,addressQr};
+ const sandbox={setTimeout:fn=>(seen.transition=fn,1),clearTimeout:()=>{seen.transition=null;},mountSendKeyboard:()=>seen.keyboard++,window:{INJ},document:{querySelector:s=>nodes[s]||=({})},localStorage:new Proxy({},{get:forbidden}),fetch:forbidden,Worker:forbidden,navigator:new Proxy({},{get:forbidden}),location:{search},URLSearchParams,ExperiencePin,pinSetupPage,experienceLockPage,welcomePage,registerExperienceDevice,registerExperiencePay,activationCards,cableArtwork,receiveAddresses,addressQr};
  vm.runInNewContext(source,sandbox);return {INJ,apps,seen};
 }
 const mount=p=>{const nodes={};p.mount?.({querySelector:s=>nodes[s]||=({}),querySelectorAll:()=>[]});return nodes;};
@@ -42,5 +42,5 @@ test('preview Receive switches QR and address together; Send ends without broadc
 
 test('PIN completion opens the product welcome page and waits for Enter before Home',()=>{
  const c=load();const before=c.seen.home;const options=mount(c.INJ.realSetupPage());options['#wallet-new'].onclick();
- mount(c.seen.page)['#axGo'].onclick();assert.equal(c.seen.page.title,'Set device PIN');const root=pinDom();c.seen.page.mount({querySelector:()=>root});root.lengths[0].onclick();root.type('2580');root.go.onclick();root.type('2580');root.go.onclick();assert.equal(c.seen.page.title,'INJ Pass Pro is Ready');assert.equal(c.seen.home,before);mount(c.seen.page)['#welcome-enter'].onclick();assert.equal(c.seen.home,before+1);
+ mount(c.seen.page)['#axGo'].onclick();assert.equal(c.seen.page.title,'Set device PIN');const root=pinDom();c.seen.page.mount({querySelector:()=>root});root.lengths[0].onclick();root.type('2580');root.go.onclick();root.type('2580');root.go.onclick();assert.equal(c.seen.page.title,'Preparing INJ Pass Pro');c.seen.page.mount({isConnected:true});c.seen.transition();assert.equal(c.seen.page.title,'INJ Pass Pro is Ready');assert.equal(c.seen.home,before);mount(c.seen.page)['#welcome-enter'].onclick();assert.equal(c.seen.home,before+1);
 });

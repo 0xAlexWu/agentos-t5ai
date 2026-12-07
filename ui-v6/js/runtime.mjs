@@ -3,8 +3,8 @@ const mode=runtimeMode(location.search);
 document.body.dataset.runtime=mode;
 for(const link of document.querySelectorAll('[data-mode]'))link.setAttribute('aria-current',link.dataset.mode===mode?'true':'false');
 try {
- if(mode==='live')await import('./real-wallet.mjs?v=ready-wordmark1');
- else await import('./preview.mjs?v=ready-wordmark1');
+ if(mode==='live')await import('./real-wallet.mjs?v=ready-transition1');
+ else await import('./preview.mjs?v=ready-transition1');
  const {mountControlCenter}=await import('./control-center.mjs?v=ios-onboarding1');
  window.INJ.controlCenter=mountControlCenter();
 } catch(error) {

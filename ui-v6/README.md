@@ -128,3 +128,5 @@ The power glyph now sits inside the battery with contrasting colors in both them
 The ready screen contains only the boot-style INJ Pass Pro wordmark, “is Ready”, and Enter. Its wordmark shares the boot typography rules; the icon and supporting slogan are removed.
 
 Default home page 1 is Send / Receive, History / Swap, Address Book / Snowflake. Assets and Stake lead page 2. Existing custom icon orders continue to take precedence.
+
+After successful PIN confirmation in the experience track, a centered spinner runs for 1.4 seconds before the ready screen. Leaving the transition cancels its timer; a disconnected page cannot advance.

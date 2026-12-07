@@ -15,7 +15,9 @@ INJ.experiencePin=new ExperiencePin();
 INJ.realWalletReady=true;
 INJ.pendingHome=INJ.pendingLock=false;
 INJ.showWelcome=()=>api.show(welcomePage(done));
-function complete(){INJ.showWelcome();}
+function complete(){
+ let timer;api.show({title:'Preparing INJ Pass Pro',nav:false,cls:'ready-transition-page',body:'<div class="ready-transition" role="status" aria-label="Preparing INJ Pass Pro"><span class="ready-spinner" aria-hidden="true"></span></div>',mount(p){timer=setTimeout(()=>{if(p.isConnected)INJ.showWelcome();},1400);},unmount(){clearTimeout(timer);}});
+}
 function pinPage(){return Object.assign(pinSetupPage(INJ.experiencePin,complete),{onRootBack:done});}
 function create(){api.push(stage('Create Wallet','Your gateway to everything Injective.','<div class="preview-setup-art">＋</div>','Set device PIN',()=>api.push(pinPage())));}
 function connect(){api.push(stage('Connect INJ Pass Pro','Connect and approve in your INJ Pass Pro wallet.',cableArtwork()+'<p class="wallet-note">Keep your phone close to connect your INJ Pass Pro.</p>','Connect',()=>api.push(pinPage())));}
