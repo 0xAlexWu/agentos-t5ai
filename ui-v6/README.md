@@ -116,3 +116,5 @@ All 16 home icons retain their functional metaphors while using a single 60-unit
 ## Activation language selection
 
 The language picker lists English, 한국어, 日本語, 中文（简体） and 中文（繁體） in that order. Selecting a language updates the picker title, explanatory text and Continue/Back labels, and persists the selection; Settings reflects its native display name. This is activation language selection, not a complete translation of every application. Traditional Chinese uses `zh-Hant`; common regional aliases normalize safely and unsupported saved/query values fall back to English. All five rows fit the 320 × 480 screen. The brand footer has been removed from activation/enrollment pages and the post-PIN welcome screen.
+
+Wi-Fi signal presentation: each list opening, power-on and Refresh networks action samples an independent signal value for every SSID (−42 to −85 dBm), rendered as one to three visible Wi-Fi arcs. Details use the same sampled RSSI/quality. Connection state and network order are preserved; incidental UI rerenders do not resample the values. No hardware measurements are read.

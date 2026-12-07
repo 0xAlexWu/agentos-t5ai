@@ -647,3 +647,4 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 
 /* Five activation languages fit together on the 3.5-inch display. */
 .language-picker .ax-ico{width:40px;height:40px;margin:0 auto 8px}.language-picker .ax-ico svg{width:36px;height:36px}.language-picker .ax-hero h1{font-size:22px;margin-bottom:5px}.language-picker .ax-hero p{font-size:12px;line-height:1.4}.language-picker .ax-mid{padding-top:12px;padding-bottom:6px}.language-picker .ax-row{min-height:43px;padding:7px 14px}.language-picker .ax-main b{font-size:15px;line-height:17px}.language-picker .ax-main small{font-size:9px;line-height:11px;margin-top:1px}
+.wifi-section-heading #wifi-refresh{margin-left:auto;color:var(--fg2);font-size:18px;line-height:18px;padding:0 5px;height:20px}.wifi-section-heading #wifi-refresh:active{color:var(--fg)}
