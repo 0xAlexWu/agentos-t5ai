@@ -130,3 +130,5 @@ The ready screen contains only the boot-style INJ Pass Pro wordmark, “is Ready
 Default home page 1 is Send / Receive, History / Swap, Address Book / Snowflake. Assets and Stake lead page 2. Existing custom icon orders continue to take precedence.
 
 After successful PIN confirmation in the experience track, a centered spinner runs for 1.4 seconds before the ready screen. Leaving the transition cancels its timer; a disconnected page cannot advance.
+
+The initialized INJ Pass Pro is Ready heading fades in over 0.9 seconds after a 0.1-second delay, without moving the layout. Reduced-motion preferences show it immediately.

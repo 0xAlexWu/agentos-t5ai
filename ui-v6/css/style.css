@@ -670,3 +670,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .ready-transition{height:100%;display:flex;align-items:center;justify-content:center}
 .ready-spinner{width:32px;height:32px;border:2px solid var(--sep);border-top-color:var(--fg);border-radius:50%;animation:ready-spin .8s linear infinite}
 @keyframes ready-spin{to{transform:rotate(360deg)}}
+
+/* Fade the initialized wordmark in without shifting its layout. */
+.welcome-hero h1{animation:ready-reveal .9s .1s ease-out both}
+@keyframes ready-reveal{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.welcome-hero h1{animation:none}}
