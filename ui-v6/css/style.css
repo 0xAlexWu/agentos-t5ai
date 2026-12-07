@@ -649,6 +649,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .language-picker .ax-ico{width:40px;height:40px;margin:0 auto 8px}.language-picker .ax-ico svg{width:36px;height:36px}.language-picker .ax-hero h1{font-size:22px;margin-bottom:5px}.language-picker .ax-hero p{font-size:12px;line-height:1.4}.language-picker .ax-mid{padding-top:12px;padding-bottom:6px}.language-picker .ax-row{min-height:43px;padding:7px 14px}.language-picker .ax-main b{font-size:15px;line-height:17px}.language-picker .ax-main small{font-size:9px;line-height:11px;margin-top:1px}
 .wifi-section-heading #wifi-refresh{margin-left:auto;color:var(--fg2);font-size:18px;line-height:18px;padding:0 5px;height:20px}.wifi-section-heading #wifi-refresh:active{color:var(--fg)}
 
-.sb-right .sb-power{display:block;width:11px;height:12px;flex:none;margin-left:1px;opacity:.95}
+.sb-right .sb-power{position:absolute;left:7px;top:1px;display:block;width:8px;height:8px;color:#fff}
+.statusbar.light .sb-power,.screen[data-theme=dark] .statusbar:not(.dark-on-light) .sb-power{color:#000}
 
 .snowflake-activation .ax-ico{display:none}.snowflake-activation .ax-hero{padding:22px 24px 0}.snowflake-activation .ax-hero h1{font-size:26px}.snowflake-activation .ax-hero p{font-size:14px;line-height:1.5;max-width:246px}.activation-snowflake-logo{width:110px;height:110px;margin:28px auto 20px;color:#71b9ec}.activation-snowflake-logo svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.activation-offline-caption{text-align:center;font-size:12px;line-height:1.7;color:var(--fg2);margin:0 24px}
+
+/* Transfer input keyboards stay within the 320 × 480 device. */
+.send-keyboard{position:absolute;left:0;right:0;bottom:0;padding:6px 5px 12px;z-index:5;border-top:1px solid var(--sep);background:var(--bg)}
+.send-keyboard[hidden]{display:none}
+.send-number-keyboard .wifi-keyboard-row{padding:0 15px}
+.send-number-keyboard .wifi-keyboard-row button{max-width:none;height:30px}
+.send-number-keyboard .wifi-keyboard-row .key-join{max-width:none;color:var(--tint)}

@@ -16,11 +16,11 @@ test('browser defaults to design preview; live wallet requires an explicit mode'
  assert.match(loader,/if\(mode==='live'\)await import\('\.\/real-wallet.mjs(?:\?[^']+)?'\)/);
 });
 function load(search='?screen=home'){
- const apps={},seen={home:0,setup:0,page:null},nodes={};
+ const apps={},seen={home:0,setup:0,page:null,keyboard:0},nodes={};
  const INJ={state:{},decorateApps:()=>{},registerApp:(id,f)=>apps[id]=f,showHome:()=>seen.home++,showSetup:()=>seen.setup++,setupAPI:{axPage:p=>p,push:p=>seen.page=p,show:p=>seen.page=p}};
  const forbidden=()=>{throw Error('Preview accessed wallet storage or external hardware/network');};
  const source=fs.readFileSync(new URL('../js/preview.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace('export const DEMO_ADDRESS','const DEMO_ADDRESS');
- const sandbox={window:{INJ},document:{querySelector:s=>nodes[s]||=({})},localStorage:new Proxy({},{get:forbidden}),fetch:forbidden,Worker:forbidden,navigator:new Proxy({},{get:forbidden}),location:{search},URLSearchParams,ExperiencePin,pinSetupPage,experienceLockPage,welcomePage,registerExperienceDevice,registerExperiencePay,activationCards,cableArtwork,receiveAddresses,addressQr};
+ const sandbox={mountSendKeyboard:()=>seen.keyboard++,window:{INJ},document:{querySelector:s=>nodes[s]||=({})},localStorage:new Proxy({},{get:forbidden}),fetch:forbidden,Worker:forbidden,navigator:new Proxy({},{get:forbidden}),location:{search},URLSearchParams,ExperiencePin,pinSetupPage,experienceLockPage,welcomePage,registerExperienceDevice,registerExperiencePay,activationCards,cableArtwork,receiveAddresses,addressQr};
  vm.runInNewContext(source,sandbox);return {INJ,apps,seen};
 }
 const mount=p=>{const nodes={};p.mount?.({querySelector:s=>nodes[s]||=({}),querySelectorAll:()=>[]});return nodes;};
@@ -36,7 +36,7 @@ test('preview Receive switches QR and address together; Send ends without broadc
  const c=load(),receive=c.apps.receive(),r=mount(receive),expected=receiveAddresses('0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266');
  r['#receive-toggle'].onclick();assert.equal(r['#receive-address'].textContent,expected.address);assert.equal(r['#receive-qr'].innerHTML,addressQr(expected.address));
  r['#receive-toggle'].onclick();assert.equal(r['#receive-address'].textContent,expected.injectiveAddress);assert.equal(r['#receive-toggle'].textContent,'Show EVM');
- const send=mount(c.apps.send());send['#demo-to']={value:expected.address};send['#demo-amount']={value:'1.5'};send['#demo-review'].onclick();
+ const send=mount(c.apps.send());assert.equal(c.seen.keyboard,1);send['#demo-to']={value:expected.address};send['#demo-amount']={value:'1.5'};send['#demo-review'].onclick();
  assert.equal(c.seen.page.title,'Review transfer');const review=mount(c.seen.page);assert.equal(review['#demo-review-amount'].textContent,'1.5 INJ');review['#demo-finish'].onclick();assert.equal(c.seen.home,2);
 });
 

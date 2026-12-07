@@ -120,3 +120,7 @@ The language picker lists English, 한국어, 日本語, 中文（简体） and 
 Wi-Fi signal presentation: each list opening, power-on and Refresh networks action samples an independent signal value for every SSID (−42 to −85 dBm), rendered as one to three visible Wi-Fi arcs. Details use the same sampled RSSI/quality. Connection state and network order are preserved; incidental UI rerenders do not resample the values. No hardware measurements are read.
 
 Presentation review shortcut: `/?mode=preview&screen=home&app=welcome&scale=1` opens the shared Welcome to INJ Pass Pro screen directly. It is experience-track only; real-mode activation and PIN guards remain in place. Both track landing pages now use the SafeOS title. Versioned first-party assets share the current onboarding revision so a reload receives consistent branding and black controls.
+
+## Transfer input and status refinements
+
+The power glyph now sits inside the battery with contrasting colors in both themes. Create Wallet retains the plus artwork and removes its two-sentence slogan. In the experience track, tapping Send INJ's recipient or amount field opens an on-screen keyboard within the device: QWERTY with Shift/numbers/symbols and Next for the address, a decimal keypad with Delete and Done for the amount. Done dismisses it; Review receives the edited values. This does not alter real-mode signing or submission.
