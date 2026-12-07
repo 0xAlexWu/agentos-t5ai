@@ -1,3 +1,4 @@
+import {registerExperienceDevice} from '../js/experience-device.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -30,4 +31,14 @@ test('browser timers are invoked without binding the device instance as their re
  const source=fs.readFileSync(new URL('../js/experience-device-state.mjs',import.meta.url),'utf8').replaceAll('export ','');let callback;
  const context={setTimeout:function(fn){assert.equal(this?.state,undefined);callback=fn;return 1;},clearTimeout:function(){assert.equal(this?.state,undefined);}};
  vm.runInNewContext(source+"\nconst d=new ExperienceDevice();d.join('YANH');",context);assert.equal(typeof callback,'function');callback();
+});
+
+test('activation Skip is enabled offline and opens the Snowflake mode screen',()=>{
+ let seen=null;const INJ={setupAPI:{axPage:o=>o,push:p=>seen=p,show:p=>seen=p},registerApp(){},decorateApps(){},realSetupPage:()=>({title:'Wallet setup'})};const d=registerExperienceDevice(INJ),footer={},root={querySelector:()=>({addEventListener(){}}),querySelectorAll:()=>[]};
+ const page=INJ.activationNetworkPage();assert.equal(page.btn,'Skip');page.mount({querySelector:s=>s==='.wifi-content'?root:footer});assert.equal(footer.disabled,false);assert.equal(d.state.connected,null);footer.onclick();assert.equal(seen.title,'Snowflake mode');assert.equal(seen.sub,'INJ Pass Pro will be used in Snowflake mode.');assert.match(seen.body,/aria-label="Snowflake"/);assert.equal(d.state.cold,false);
+ const button={};seen.mount({querySelector:()=>button});button.onclick({currentTarget:{}});assert.equal(d.state.cold,true);assert.equal(seen.title,'Wallet setup');d.exitCold();page.unmount();
+});
+test('choosing an open network still advances to online activation',()=>{
+ let seen=null;const INJ={setupAPI:{axPage:o=>o,push:p=>seen=p,show:p=>seen=p},registerApp(){},decorateApps(){}};const d=registerExperienceDevice(INJ),pending=[];d.schedule=fn=>{pending.push(fn);return pending.length;};d.cancel=()=>{};
+ const join={dataset:{ssid:'YANH'}},root={querySelector:()=>({addEventListener(){}}),querySelectorAll:s=>s==='[data-ssid]'?[join]:[]},page=INJ.activationNetworkPage();page.mount({querySelector:s=>s==='.wifi-content'?root:{}});join.onclick();assert.equal(seen.title,'Connecting to Wi-Fi');const connecting=seen;connecting.mount({isConnected:true});pending.shift()();assert.equal(seen.title,'Activating INJ Pass Pro');connecting.unmount();page.unmount();
 });

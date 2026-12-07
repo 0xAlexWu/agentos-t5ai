@@ -94,7 +94,7 @@ The experience track now uses one in-memory device controller shared by Settings
 
 - Settings → Wi-Fi shows `Kjevent03`, `Kjevent05`, `Kojin_Event01` and open network `YANH`, with lock/signal icons, connecting state, selected checkmark, network details and Forget This Network. Joining takes 850 ms and needs no real credentials. Settings reflects the selected SSID immediately.
 - Snowflake restores the full offline sequence: disable Wi-Fi/Bluetooth/external radios/camera → collect entropy animation → generate keys animation → offline-wallet completion card with phrase-count/fingerprint display. The sequence lasts about 3.75 seconds. Exit requires confirmation, cancels any unfinished work, and restores the previous radio/SSID state. Control Center reflects the same session and cannot enable radios while Cold Mode is on. These are presentation states, not radio isolation or real key generation.
-- Activation: Language → Connect to Wi-Fi → online activation animation → Create Wallet / Connect INJ Pass Pro → editable 4/6-digit device PIN and confirmation → Welcome → Enter → Home. Continue is disabled without a connection. Losing the connection cancels activation; no completion is reported from a stale timer.
+- Activation: Language → Connect to Wi-Fi → online activation animation → Create Wallet / Connect INJ Pass Pro → editable 4/6-digit device PIN and confirmation → Welcome → Enter → Home. The Wi-Fi footer is always-enabled Skip. Skip opens a Snowflake-logo page with “INJ Pass Pro will be used in Snowflake mode.”; Continue enables the presentation Cold Mode before wallet setup. Choosing a secured or open network instead advances automatically to online activation. Losing the connection cancels online activation; no completion is reported from a stale timer.
 - Direct presentation links: `/?mode=preview&screen=home&app=network&scale=1`, `app=settings`, `app=snow`, and `/?mode=preview&screen=setup&scale=1`. All session state resets on reload.
 
 No network scan, credential persistence/transmission, bank connection, real entropy collection, recovery phrase generation or native radio call is performed in this track. Existing real-wallet data and native T5AI firmware are untouched.
@@ -107,11 +107,11 @@ In the experience track, PIN setup is now an editable numeric keypad: choose fou
 
 Secured Wi-Fi rows now open a password page with an on-screen QWERTY keyboard, Shift, digits, symbols, Space, Delete, visibility toggle and Join. WPA-style length validation accepts 8–63 characters or 64 hexadecimal digits. The experience connector only checks the input shape: no actual credential is checked, sent or persisted. Input is cleared on Join and when leaving the page. An open network such as YANH joins without a password. Use disposable text for presentation.
 
-## Flat icon system
+## iOS 7–11-inspired icon system
 
-All 16 home icons retain their functional metaphors while using a single 60-unit optical grid, rounded 2.1-unit strokes, solid muted colors and rounded tiles. Send/Receive retain their outgoing/incoming arrows. Gradients, gloss, leather/paper/metal textures and cast shadows are removed from the home artwork; Settings/Address Book use the same flat renderer as the other icons. Small in-app icon badges now use solid fills. The grid size, labels, persisted order, paging and drag handlers remain unchanged.
+All 16 home icons retain their functional metaphors on a single 60-unit optical grid with rounded strokes and rounded tiles. Restrained luminous gradients, bright colors and predominantly white silhouettes reference iOS 7–11. The white clock face, blue lock and dark payment card have distinct visual identities; Send/Receive retain their outgoing/incoming arrows. Artwork uses no material textures, gloss or cast shadows. Settings/Address Book use the same SVG renderer as the other icons. The grid size, labels, persisted order, paging and drag handlers remain unchanged.
 
-`firmware/tools/export_home_art.cjs` generates the same artwork as 88 × 88 native resources. Browser inspection covered all three pages and both themes; native LVGL regression checked rendering, zero idle redraws, long-press reordering and cross-page dragging.
+`firmware/tools/export_home_art.cjs` generates the same artwork as 88 × 88 native resources. Browser inspection covered all three updated pages; native LVGL regression checked rendering, zero idle redraws, long-press reordering and cross-page dragging.
 
 ## Activation language selection
 
