@@ -679,3 +679,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 #boot .b-verbose{position:absolute;inset:30px 10px 20px;margin:0;white-space:pre-wrap;overflow:hidden;color:#c0c0c0;font:10px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:0;overflow-wrap:anywhere;scrollbar-width:none}
 #boot .b-brand-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;animation:ready-reveal 1s ease-out both}
 @media(prefers-reduced-motion:reduce){#boot .b-brand-stage{animation:none}}
+
+.screen.verbose-boot .statusbar,.screen.verbose-boot .home-indicator{visibility:hidden;pointer-events:none}
+.screen.verbose-boot #boot .b-verbose{inset:10px}

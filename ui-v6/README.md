@@ -138,3 +138,5 @@ Boot now begins with four seconds of progressively revealed English startup-inte
 Verbose startup displays 62 interface-resource messages at 62 ms intervals, as plain DOS-style text with interspersed [ OK ] and [ WARNING ] prefixes. The four-second log viewport follows each appended row upward before the brand fade.
 
 DOS startup uses a single monochrome preformatted text buffer, without badges, borders, colored blocks or per-row layouts. Warnings describe optional defaults and deferred setup; the log continues scrolling normally.
+
+The DOS phase hides the entire status bar and home indicator and uses the full display for logs. Chrome returns with the graphical boot stage; leaving Boot early also clears the fullscreen-log state.
