@@ -140,3 +140,5 @@ Verbose startup displays 62 interface-resource messages at 62 ms intervals, as p
 DOS startup uses a single monochrome preformatted text buffer, without badges, borders, colored blocks or per-row layouts. Warnings describe optional defaults and deferred setup; the log continues scrolling normally.
 
 The DOS phase hides the entire status bar and home indicator and uses the full display for logs. Chrome returns with the graphical boot stage; leaving Boot early also clears the fullscreen-log state.
+
+The status bar shows Wi-Fi immediately left of Bluetooth only when the experience device has a connected SSID and Wi-Fi is enabled outside Cold Mode. Disconnecting, forgetting a network or enabling Cold Mode hides it.

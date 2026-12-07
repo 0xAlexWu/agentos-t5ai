@@ -682,3 +682,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 
 .screen.verbose-boot .statusbar,.screen.verbose-boot .home-indicator{visibility:hidden;pointer-events:none}
 .screen.verbose-boot #boot .b-verbose{inset:10px}
+
+.sb-right .sb-wifi{display:none;width:12px;height:11px;flex:none}
+.statusbar.wifi-connected .sb-wifi{display:block}

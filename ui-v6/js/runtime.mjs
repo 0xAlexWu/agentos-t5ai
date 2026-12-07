@@ -5,7 +5,7 @@ for(const link of document.querySelectorAll('[data-mode]'))link.setAttribute('ar
 try {
  if(mode==='live')await import('./real-wallet.mjs?v=ready-transition1');
  else await import('./preview.mjs?v=ready-transition1');
- const {mountControlCenter}=await import('./control-center.mjs?v=ios-onboarding1');
+ const {mountControlCenter}=await import('./control-center.mjs?v=wifi-status1');
  window.INJ.controlCenter=mountControlCenter();
 } catch(error) {
  document.querySelector('#deviceState').textContent='Unable to load '+mode+' mode. Reload to retry.';

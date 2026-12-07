@@ -31,7 +31,7 @@ export function mountControlCenter(){
  screen.addEventListener('pointerup',()=>{gesture=null;},true);screen.addEventListener('pointercancel',()=>{gesture=null;},true);
  screen.addEventListener('keydown',e=>{if(panel.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();}if(e.key==='Tab'){const nodes=[...panel.querySelectorAll('button:not(:disabled),input')];const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}},true);
  for(const method of ['boot','showSetup','showHome','showLock']){const original=INJ[method];INJ[method]=function(...args){close();return original.apply(this,args);};}
- if(device)device.subscribe(next=>{state=next;INJ.previewControlState=next;status.classList.toggle('no-bt',!next.bluetooth);if(!panel.hidden)render();});
+ if(device)device.subscribe(next=>{state=next;INJ.previewControlState=next;status.classList.toggle('no-bt',!next.bluetooth);status.classList.toggle('wifi-connected',!!(next.wifi&&next.connected&&!next.cold));if(!panel.hidden)render();});
  else INJ.previewControlState=state;
  return {open,close};
 }
