@@ -135,4 +135,6 @@ The initialized INJ Pass Pro is Ready heading fades in over 0.9 seconds after a 
 
 Boot now begins with four seconds of progressively revealed English startup-interface logs on black, then fades the existing brand/progress stage in over one second. These are presentation logs, not native hardware diagnostics. Replay/Restart cancels previous timers; the freeze screenshot route still opens the brand stage directly.
 
-Verbose startup displays 62 interface-resource messages at 62 ms intervals, with timestamps and green outlined OK badges. The four-second log viewport follows each appended row upward before the brand fade.
+Verbose startup displays 62 interface-resource messages at 62 ms intervals, as plain DOS-style text with interspersed [ OK ] and [ WARNING ] prefixes. The four-second log viewport follows each appended row upward before the brand fade.
+
+DOS startup uses a single monochrome preformatted text buffer, without badges, borders, colored blocks or per-row layouts. Warnings describe optional defaults and deferred setup; the log continues scrolling normally.

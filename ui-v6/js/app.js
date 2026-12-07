@@ -289,13 +289,22 @@ INJ.boot=function(opt={}){
     INJ.raf=requestAnimationFrame(loop);
   };
   if(opt.freeze!=null){startBrand();return}
-  b.innerHTML='<div class="b-verbose" role="log" aria-live="off" aria-label="SafeOS startup log"></div>';
+  b.innerHTML='<pre class="b-verbose" role="log" aria-live="off" aria-label="SafeOS startup log"></pre>';
   const log=$('.b-verbose',b);
+  const warnings={
+    8:'Optional font absent; using fallback',
+    15:'No gesture profile; using default',
+    22:'No custom wallpaper; using default',
+    29:'No saved notices; list is empty',
+    36:'No paired phone; pairing deferred',
+    43:'No custom lock image; using default',
+    50:'Camera scan deferred until requested',
+    57:'No saved payment card; setup deferred'
+  };
   const appendLog=(line,index)=>{
-    const row=document.createElement('div');row.className='boot-log-row';
-    const time=document.createElement('span');time.className='boot-log-time';time.textContent=(index*.062).toFixed(3);row.append(time);
-    if(index>1&&index<BOOT_LOGS.length-1){const badge=document.createElement('span');badge.className='boot-log-ok';badge.textContent='OK';row.append(badge);}
-    const text=document.createElement('span');text.textContent=line;row.append(text);log.append(row);log.scrollTop=log.scrollHeight;
+    const output=warnings[index]?'[ WARNING ] '+warnings[index]:index>1&&index<BOOT_LOGS.length-1?'[ OK ] '+line:line;
+    log.textContent+=(index?'\n':'')+output;
+    log.scrollTop=log.scrollHeight;
   };
   appendLog(BOOT_LOGS[0],0);
   BOOT_LOGS.slice(1).forEach((line,i)=>INJ.later(()=>appendLog(line,i+1),(i+1)*62));
