@@ -1,8 +1,8 @@
-import {ExperiencePin,pinSetupPage,experienceLockPage} from './experience-pin.mjs?v=safeos4';
-import {registerExperienceDevice} from './experience-device.mjs?v=safeos4';
-import {registerExperiencePay} from './experience-pay.mjs?v=safeos4';
+import {ExperiencePin,pinSetupPage,experienceLockPage} from './experience-pin.mjs?v=language1';
+import {registerExperienceDevice} from './experience-device.mjs?v=language1';
+import {registerExperiencePay} from './experience-pay.mjs?v=language1';
 import {addressQr,receiveAddresses} from './receive-lib.mjs';
-import {activationCards,cableArtwork,welcomePage} from './shared-ui.mjs?v=safeos4';
+import {activationCards,cableArtwork,welcomePage} from './shared-ui.mjs?v=language1';
 // Public Ethereum test vector, never an account owned by the user. No keystore imports.
 export const DEMO_ADDRESS='0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
 const INJ=window.INJ,api=INJ.setupAPI,$=(s,r=document)=>r.querySelector(s);

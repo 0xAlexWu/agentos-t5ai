@@ -350,9 +350,15 @@ zh:{
   doneTitle:'一切就绪', doneSub:'INJ Pass Pro 已激活，并已与你的手机连接。',
   start:'开始使用'
 }};
-INJ.state.lang=store.get('lang')||'en';
-const t=k=>{const v=I18N[INJ.state.lang][k];return typeof v==='function'?v:v};
-INJ.setLang=function(l){INJ.state.lang=l;store.set('lang',l)};
+// Activation language choices, shown in their own language for easy recognition.
+I18N.ko={...I18N.en,back:'뒤로',cont:'계속',langTitle:'언어',langSub:'이 기기에서 사용할 언어를 선택하세요.'};
+I18N.ja={...I18N.en,back:'戻る',cont:'続ける',langTitle:'言語',langSub:'このデバイスで使用する言語を選択してください。'};
+I18N['zh-Hant']={...I18N.zh,back:'返回',cont:'繼續',langTitle:'語言',langSub:'請選擇此裝置的顯示語言。'};
+const LANGUAGES=[{k:'en',t:'English',s:''},{k:'ko',t:'한국어',s:'Korean'},{k:'ja',t:'日本語',s:'Japanese'},{k:'zh',t:'中文（简体）',s:'Simplified Chinese'},{k:'zh-Hant',t:'中文（繁體）',s:'Traditional Chinese'}];
+const normalizedLang=l=>{const aliases={'zh-CN':'zh','zh-Hans':'zh','zh-TW':'zh-Hant','zh-HK':'zh-Hant','ko-KR':'ko','ja-JP':'ja'};const key=aliases[l]||l;return LANGUAGES.some(item=>item.k===key)?key:'en';};
+INJ.state.lang=normalizedLang(store.get('lang')||'en');
+const t=k=>(I18N[INJ.state.lang]||I18N.en)[k]??I18N.en[k]??'';
+INJ.setLang=function(l){INJ.state.lang=normalizedLang(l);store.set('lang',INJ.state.lang)};
 const ART={
   globe:'<circle cx="30" cy="30" r="16"/><ellipse cx="30" cy="30" rx="7" ry="16"/><path d="M14 30h32M17.5 21h25M17.5 39h25"/>',
   phone:'<rect x="19" y="11" width="22" height="38" rx="4"/><path d="M27 43h6"/><path d="M46 23a10 10 0 0 1 0 14M51 18a16 16 0 0 1 0 24"/>',
@@ -371,7 +377,7 @@ function axList(rows,sel){
 }
 function axPage(o){
   const rec={setup:true,step:o.step,noback:!!o.noback,cls:o.cls||'',short:o.short,
-    body:`<div class="ax-hero"><div class="ax-ico">${lineArt(o.icon)}</div><h1>${o.title}</h1><p>${o.sub||''}</p></div><div class="ax-mid">${o.body||''}</div><div class="ax-foot">${o.btn!=null?`<button class="btn ax-btn ${o.btnOff?'off':''}" id="axGo">${o.btn}</button>`:''}<div class="ax-brand">${t('footer')}</div></div>`,
+    body:`<div class="ax-hero"><div class="ax-ico">${lineArt(o.icon)}</div><h1>${o.title}</h1><p>${o.sub||''}</p></div><div class="ax-mid">${o.body||''}</div><div class="ax-foot">${o.btn!=null?`<button class="btn ax-btn ${o.btnOff?'off':''}" id="axGo">${o.btn}</button>`:''}</div>`,
     mount:o.mount,unmount:o.unmount};
   return rec;
 }
@@ -385,17 +391,13 @@ INJ.showSetup=function(){
 
 function languagePage(){
   let sel=INJ.state.lang||'en';
-  const rows=()=>[
-    {k:'en',t:t('langEn'),s:t('langEnSub')},
-    {k:'zh',t:t('langZh'),s:t('langZhSub')}
-  ];
-  const page=axPage({step:1,noback:true,icon:'globe',title:t('langTitle'),sub:t('langSub'),btn:t('cont'),body:axList(rows(),sel),
+  const rows=()=>LANGUAGES;
+  const page=axPage({cls:'language-picker',step:1,noback:true,icon:'globe',title:t('langTitle'),sub:t('langSub'),btn:t('cont'),body:axList(rows(),sel),
     mount(p){
       const paint=()=>{
         $('.ax-hero h1',p).textContent=t('langTitle');
         $('.ax-hero p',p).textContent=t('langSub');
         const go=$('#axGo',p);if(go)go.textContent=t('cont');
-        $('.ax-brand',p).textContent=t('footer');
         const mid=$('.ax-mid',p);mid.innerHTML=axList(rows(),sel);
         $$('.ax-row',mid).forEach(r=>r.onclick=()=>{sel=r.dataset.k;INJ.setLang(sel);paint()});
       };
@@ -922,7 +924,7 @@ voice(){return {title:'Voice',cls:'voice-page dark',body:'',mount(p){renderVoice
 multisig(){return {title:'Multisig',cls:'ms-page',body:'<div id="msRoot"></div>',mount(p){MSIG.phase='pending';renderMs(p)}}},
 settings(){
   return {title:'Settings',body:`<div style="height:18px"></div><div class="segc settings-seg"><button data-t="light" class="${INJ.state.theme==='light'?'on':''}">Light</button><button data-t="dark" class="${INJ.state.theme==='dark'?'on':''}">Dark</button></div>
-   ${group([cell({left:mini('sun','#ffd84a','#ff9f0a'),t:'Brightness',right:'<input type="range" id="brt" value="75" style="--p:75%;width:96px;flex:none">'}),cell({left:mini('wifi','#4fc3ff','#1a7ae6'),t:'Wi-Fi',v:'Driver pending',chev:1,tap:1,id:'wifi'}),cell({left:mini('globe','#93a4ff','#4a5de0'),t:'Language',v:'English',chev:1,tap:1})],'General')}
+   ${group([cell({left:mini('sun','#ffd84a','#ff9f0a'),t:'Brightness',right:'<input type="range" id="brt" value="75" style="--p:75%;width:96px;flex:none">'}),cell({left:mini('wifi','#4fc3ff','#1a7ae6'),t:'Wi-Fi',v:'Driver pending',chev:1,tap:1,id:'wifi'}),cell({left:mini('globe','#93a4ff','#4a5de0'),t:'Language',v:LANGUAGES.find(item=>item.k===INJ.state.lang).t,chev:1,tap:1})],'General')}
    ${group([cell({left:mini('refresh','#74e68f','#17b25a'),t:'Software Update',v:'Development',chev:1,tap:1}),cell({left:mini('about','#d3d5dc','#8f93a0'),t:'About',chev:1,tap:1,id:'ab'})],'System')}
    ${group([cell({t:'Restart',tc:'var(--tint)',tap:1,id:'rs'}),cell({t:'Lock Device',tc:'var(--red)',tap:1,id:'ra'})])}<div style="height:14px"></div>`,
    mount(p){$$('.settings-seg button',p).forEach(b=>b.onclick=()=>INJ.setTheme(b.dataset.t));

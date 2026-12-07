@@ -112,3 +112,7 @@ Secured Wi-Fi rows now open a password page with an on-screen QWERTY keyboard, S
 All 16 home icons retain their functional metaphors while using a single 60-unit optical grid, rounded 2.1-unit strokes, solid muted colors and rounded tiles. Send/Receive retain their outgoing/incoming arrows. Gradients, gloss, leather/paper/metal textures and cast shadows are removed from the home artwork; Settings/Address Book use the same flat renderer as the other icons. Small in-app icon badges now use solid fills. The grid size, labels, persisted order, paging and drag handlers remain unchanged.
 
 `firmware/tools/export_home_art.cjs` generates the same artwork as 88 × 88 native resources. Browser inspection covered all three pages and both themes; native LVGL regression checked rendering, zero idle redraws, long-press reordering and cross-page dragging.
+
+## Activation language selection
+
+The language picker lists English, 한국어, 日本語, 中文（简体） and 中文（繁體） in that order. Selecting a language updates the picker title, explanatory text and Continue/Back labels, and persists the selection; Settings reflects its native display name. This is activation language selection, not a complete translation of every application. Traditional Chinese uses `zh-Hant`; common regional aliases normalize safely and unsupported saved/query values fall back to English. All five rows fit the 320 × 480 screen. The brand footer has been removed from activation/enrollment pages and the post-PIN welcome screen.
