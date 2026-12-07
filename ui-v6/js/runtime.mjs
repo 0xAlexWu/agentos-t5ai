@@ -5,6 +5,8 @@ for(const link of document.querySelectorAll('[data-mode]'))link.setAttribute('ar
 try {
  if(mode==='live')await import('./real-wallet.mjs');
  else await import('./preview.mjs');
+ const {mountControlCenter}=await import('./control-center.mjs');
+ window.INJ.controlCenter=mountControlCenter();
 } catch(error) {
  document.querySelector('#deviceState').textContent='Unable to load '+mode+' mode. Reload to retry.';
  console.error('AgentOS runtime failed',error);

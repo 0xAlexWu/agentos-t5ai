@@ -521,6 +521,7 @@ let homePage=0,swipeStart=null,suppressClickUntil=0;
 try{const saved=JSON.parse(store.get('iconOrder')||'null');if(Array.isArray(saved)&&saved.length===GRID.length&&new Set(saved).size===GRID.length&&saved.every(id=>GRID.includes(id)))GRID.splice(0,GRID.length,...saved);}catch{}
 function renderHomeIcons(){for(const [index,grid] of $$('.home-page .grid',layers.home).entries())grid.innerHTML=GRID.slice(index*HOME_SLOTS,(index+1)*HOME_SLOTS).map(id=>appBtn(id,0)).join('');$$('.app',layers.home).forEach(b=>{b.style.opacity=1;b.style.transform='none';});}
 const homeSort=window.attachHomeSort({root:layers.home,screen,order:GRID,render:renderHomeIcons,page:()=>homePage,setPage:setHomePage,pageCount:HOME_PAGES,save:()=>store.set('iconOrder',JSON.stringify(GRID)),scale:scaleNow});
+INJ.stopIconEditing=()=>homeSort.reset();
 function setHomePage(next){
  homePage=Math.max(0,Math.min(HOME_PAGES-1,next));
  const track=$('#homePages');if(!track)return;

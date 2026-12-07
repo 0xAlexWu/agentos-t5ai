@@ -72,3 +72,11 @@ Startup branding: dark is the default theme when no preference is saved; manual 
 Send retains its envelope artwork and now carries an embossed orange outgoing arrow, paired with Receive's green incoming arrow. The native 88-pixel icon asset is regenerated from the same SVG source.
 
 In the browser, hold an icon for 450 ms to lift it, then drag onto another slot. Release to save the order. Hold near the left/right screen edge for 600 ms to change pages while dragging. Tap Done to leave edit mode. Short swipes still change pages without sorting; canceled drags restore their original order. Sorting uses the mouse or touch pointer and persists only the public icon order. Keyboard alternative: focus an icon, press Space to enter editing, arrows to move it, then Escape or Done to finish. Native LVGL already has its own long-press sorting handler; no new device binary has been flashed.
+
+## Control Center and notifications
+
+Pull down from the top 32 logical pixels, or click/focus the status bar, to open the glass Control Center on Home or within an app. Swipe up from its header/bottom handle, press Escape, or use Close to dismiss. Its modal focus stays inside the panel and underlying icons cannot be activated while it is open. Activation, Boot and locked sessions do not expose the controls.
+
+The 320 × 480 panel provides Cold Mode, Wi-Fi, Bluetooth, Lock Device, display brightness, and a scrollable notification list with Clear/empty state. UI Preview keeps transient sample radio states: Cold Mode turns the sample radios off and disables their tiles, then restores the previous sample states on exit. The Cold Mode app opens the same controls. Example state changes add clearly labeled demo notifications; no backend push subscription is claimed. In Wallet Mode, radio/Cold Mode tiles remain disabled until native drivers exist; Lock Device uses the existing real lifecycle gate. Brightness changes the simulated screen rendering only. No native panel or new flashed device binary is included in this browser update.
+
+Activation appearance: Create Wallet / Connect INJ Pass cards and setup action buttons use transparent backgrounds with subtle outlines, inheriting the page colors in both light and dark themes. Solid dark gradients and tile shadows have been removed.
