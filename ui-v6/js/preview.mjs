@@ -1,8 +1,8 @@
-import {ExperiencePin,pinSetupPage,experienceLockPage} from './experience-pin.mjs?v=signal1';
-import {registerExperienceDevice} from './experience-device.mjs?v=signal1';
-import {registerExperiencePay} from './experience-pay.mjs?v=signal1';
+import {ExperiencePin,pinSetupPage,experienceLockPage} from './experience-pin.mjs?v=pro-onboarding2';
+import {registerExperienceDevice} from './experience-device.mjs?v=pro-onboarding2';
+import {registerExperiencePay} from './experience-pay.mjs?v=pro-onboarding2';
 import {addressQr,receiveAddresses} from './receive-lib.mjs';
-import {activationCards,cableArtwork,welcomePage} from './shared-ui.mjs?v=signal1';
+import {activationCards,cableArtwork,welcomePage} from './shared-ui.mjs?v=pro-onboarding2';
 // Public Ethereum test vector, never an account owned by the user. No keystore imports.
 export const DEMO_ADDRESS='0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
 const INJ=window.INJ,api=INJ.setupAPI,$=(s,r=document)=>r.querySelector(s);
@@ -13,7 +13,8 @@ INJ.preview=true;
 INJ.experiencePin=new ExperiencePin();
 INJ.realWalletReady=true;
 INJ.pendingHome=INJ.pendingLock=false;
-function complete(){api.show(welcomePage(done));}
+INJ.showWelcome=()=>api.show(welcomePage(done));
+function complete(){INJ.showWelcome();}
 function pinPage(){return Object.assign(pinSetupPage(INJ.experiencePin,complete),{onRootBack:done});}
 function create(){api.push(stage('Create Wallet','Your gateway to everything Injective.','<div class="preview-setup-art">＋</div><p class="wallet-note">Keep your wallet close. Keep your possibilities open.</p>','Set device PIN',()=>api.push(pinPage())));}
 function connect(){api.push(stage('Connect INJ Pass Pro','Connect and approve in your INJ Pass Pro wallet.',cableArtwork()+'<p class="wallet-note">Keep your phone close to connect your INJ Pass Pro.</p>','Connect',()=>api.push(pinPage())));}
@@ -45,3 +46,5 @@ const requestedApp=new URLSearchParams(location.search).get('app');
 if(['pay','settings','network','snow'].includes(requestedApp))INJ.openApp(requestedApp);
 
 if(requestedApp==='pin')api.show(pinPage());
+
+if(requestedApp==='welcome')INJ.showWelcome();

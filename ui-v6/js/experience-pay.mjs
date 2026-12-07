@@ -1,4 +1,4 @@
-import {PaySession,dollars} from './pay-state.mjs?v=safeos4';
+import {PaySession,dollars} from './pay-state.mjs?v=pro-onboarding2';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const contactless='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 9a5 5 0 0 1 0 6M11 6a10 10 0 0 1 0 12M15 3a15 15 0 0 1 0 18"/></svg>';
 const chip='<svg class="pay-chip" viewBox="0 0 36 28" aria-hidden="true"><rect x="1" y="1" width="34" height="26" rx="5" fill="#d9bc75" stroke="#a98c4d"/><g fill="none" stroke="#8e743e" stroke-width=".8"><rect x="12" y="8" width="12" height="12" rx="3"/><path d="M12 9L5 1M24 9l7-8M12 19l-7 8M24 19l7 8M1 9h11M24 9h11M1 19h11M24 19h11"/></g></svg>';

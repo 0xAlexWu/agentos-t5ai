@@ -1,5 +1,5 @@
 import {validWifiPassword,wifiKey,WIFI_KEY_ROWS} from './wifi-keyboard.mjs';
-import {ExperienceDevice,KNOWN_NETWORKS} from './experience-device-state.mjs?v=signal1';
+import {ExperienceDevice,KNOWN_NETWORKS} from './experience-device-state.mjs?v=pro-onboarding2';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wifi='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r=".6"/></svg>';
 const signalIcon=signal=>`<svg viewBox="0 0 24 24" role="img" aria-label="Wi-Fi signal ${signal.strength} of 3, ${signal.rssi} dBm" data-rssi="${signal.rssi}" data-strength="${signal.strength}"><path d="M2 8a16 16 0 0 1 20 0" opacity="${signal.strength>=3?1:.18}"/><path d="M5 12a11 11 0 0 1 14 0" opacity="${signal.strength>=2?1:.18}"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r=".6"/></svg>`;
