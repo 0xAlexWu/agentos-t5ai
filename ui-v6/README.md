@@ -144,3 +144,5 @@ The DOS phase hides the entire status bar and home indicator and uses the full d
 The status bar shows Wi-Fi immediately left of Bluetooth only when the experience device has a connected SSID and Wi-Fi is enabled outside Cold Mode. Disconnecting, forgetting a network or enabling Cold Mode hides it.
 
 Experience Send adds the reference-traced Cypheros shield and an initially-off Private Transaction switch beneath Amount. Send opens the existing review, which reflects the selected privacy option. This is presentation state only and does not provide a privacy protocol or broadcast transactions. Real wallet and native firmware are unchanged.
+
+Enabling Cypheros switches the transfer button to purple Send Privately; disabling it restores blue Send.

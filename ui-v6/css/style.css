@@ -692,3 +692,5 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .send-private-row b{display:block;font-size:13px;font-weight:600;color:var(--fg)}
 .send-private-row small{display:block;font-size:11px;color:var(--fg2);margin-top:2px}
 .send-private-row .device-switch.on{background:#7047ff}
+
+#demo-review.send-privately{background:#7047ff;color:#fff}
