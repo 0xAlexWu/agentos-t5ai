@@ -272,16 +272,41 @@ const BOOT_KEYS=[[0,0],[.1,.07],[.3,.30],[.42,.37],[.62,.66],[.78,.80],[.9,.93],
 const BOOT_STEPS=[[0,'Loading local interface…'],[.18,'Loading artwork…'],[.38,'Preparing screens…'],[.58,'Loading wallet module…'],[.78,'Preparing activation…'],[.93,'Almost ready…']];
 function curve(t){for(let i=1;i<BOOT_KEYS.length;i++){const a=BOOT_KEYS[i-1],b=BOOT_KEYS[i];if(t<=b[0]){const k=(t-a[0])/(b[0]-a[0]||1);const e=k*k*(3-2*k)*.35+k*.65;return a[1]+(b[1]-a[1])*e}}return 1}
 function showLayer(name){for(const k in layers){layers[k].style.display=k===name?(k==='boot'?'flex':'block'):'none'}layers.home.style.display=(name==='home'||name==='app')?'block':'none';layers.app.style.display=name==='app'?'block':'none'}
+const BOOT_LOGS=[
+ 'SafeOS / INJ Pass Pro',
+ 'Starting local interface…',
+ '[  OK  ] Display surface initialized',
+ '[  OK  ] Touch input handlers loaded',
+ '[  OK  ] System fonts loaded',
+ '[  OK  ] Icon artwork loaded',
+ '[  OK  ] Appearance preferences loaded',
+ '[  OK  ] Home layout prepared',
+ '[  OK  ] Navigation services loaded',
+ '[  OK  ] Settings interface prepared',
+ '[  OK  ] Wallet interface loaded',
+ '[  OK  ] Activation screens prepared',
+ '[  OK  ] Lock screen prepared',
+ 'Starting graphical interface…'
+];
 INJ.boot=function(opt={}){
   INJ.clearTimers();resetAll();
-  const b=layers.boot;b.classList.remove('out');b.innerHTML=`<div class="b-word">INJ <b>Pass Pro</b></div><div class="b-powered"><span>Powered by</span><img src="assets/injective-white.png" alt="Injective" width="112" height="22"></div><div class="b-start" id="bStart">SafeOS is starting…</div><div class="b-bar"><div class="b-fill" id="bFill"></div></div><div class="b-step" id="bStep"></div>`;
+  const b=layers.boot;b.classList.remove('out');
   showLayer('boot');setStatus(true);sbSetup(false);
-  const fill=$('#bFill'),step=$('#bStep');
-  const set=p=>{fill.style.width=(p*100).toFixed(2)+'%';let s='';for(const [t,txt] of BOOT_STEPS)if(p>=t)s=txt;step.textContent=s};
-  if(opt.freeze!=null){set(opt.freeze);return}
-  const dur=opt.ms||INJ.BOOT_MS;const t0=performance.now();INJ.bootStartedAt=t0;
-  const loop=now=>{const t=Math.min(1,(now-t0)/dur);set(curve(t));if(t<1)INJ.raf=requestAnimationFrame(loop);else{b.classList.add('out');INJ.later(()=>{INJ.routeAfterBoot?INJ.routeAfterBoot():(INJ.state.activated?INJ.showHome(true):INJ.showSetup())},430)}};
-  INJ.raf=requestAnimationFrame(loop);
+  INJ.bootStartedAt=performance.now();
+  const startBrand=()=>{
+    b.innerHTML=`<div class="b-brand-stage"><div class="b-word">INJ <b>Pass Pro</b></div><div class="b-powered"><span>Powered by</span><img src="assets/injective-white.png" alt="Injective" width="112" height="22"></div><div class="b-start" id="bStart">SafeOS is starting…</div><div class="b-bar"><div class="b-fill" id="bFill"></div></div><div class="b-step" id="bStep"></div></div>`;
+    const fill=$('#bFill'),step=$('#bStep');
+    const set=p=>{fill.style.width=(p*100).toFixed(2)+'%';let s='';for(const [t,txt] of BOOT_STEPS)if(p>=t)s=txt;step.textContent=s};
+    if(opt.freeze!=null){set(opt.freeze);return}
+    const dur=opt.ms||INJ.BOOT_MS,t0=performance.now();
+    const loop=now=>{const t=Math.min(1,(now-t0)/dur);set(curve(t));if(t<1)INJ.raf=requestAnimationFrame(loop);else{b.classList.add('out');INJ.later(()=>{INJ.routeAfterBoot?INJ.routeAfterBoot():(INJ.state.activated?INJ.showHome(true):INJ.showSetup())},430)}};
+    INJ.raf=requestAnimationFrame(loop);
+  };
+  if(opt.freeze!=null){startBrand();return}
+  b.innerHTML='<pre class="b-verbose" aria-label="SafeOS startup log"></pre>';
+  const log=$('.b-verbose',b);log.textContent=BOOT_LOGS[0];
+  BOOT_LOGS.slice(1).forEach((line,i)=>INJ.later(()=>{log.textContent+='\n'+line;},(i+1)*260));
+  INJ.later(startBrand,4000);
 };
 
 /* ================= SETUP / ACTIVATION ================= */

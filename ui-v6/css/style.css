@@ -675,3 +675,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .welcome-hero h1{animation:ready-reveal .9s .1s ease-out both}
 @keyframes ready-reveal{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.welcome-hero h1{animation:none}}
+
+#boot .b-verbose{position:absolute;inset:38px 16px 24px;margin:0;white-space:pre-wrap;overflow:hidden;color:#d1d4d9;font:10px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:-.15px}
+#boot .b-brand-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;animation:ready-reveal 1s ease-out both}
+@media(prefers-reduced-motion:reduce){#boot .b-brand-stage{animation:none}}

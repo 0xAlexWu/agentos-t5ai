@@ -132,3 +132,5 @@ Default home page 1 is Send / Receive, History / Swap, Address Book / Snowflake.
 After successful PIN confirmation in the experience track, a centered spinner runs for 1.4 seconds before the ready screen. Leaving the transition cancels its timer; a disconnected page cannot advance.
 
 The initialized INJ Pass Pro is Ready heading fades in over 0.9 seconds after a 0.1-second delay, without moving the layout. Reduced-motion preferences show it immediately.
+
+Boot now begins with four seconds of progressively revealed English startup-interface logs on black, then fades the existing brand/progress stage in over one second. These are presentation logs, not native hardware diagnostics. Replay/Restart cancels previous timers; the freeze screenshot route still opens the brand stage directly.
