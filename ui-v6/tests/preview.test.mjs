@@ -1,3 +1,4 @@
+import {registerExperiencePay} from '../js/experience-pay.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,20 +10,20 @@ test('browser defaults to design preview; live wallet requires an explicit mode'
  for(const search of ['', '?screen=home','?mode=preview','?mode=unknown'])assert.equal(runtimeMode(search),'preview');
  assert.equal(runtimeMode('?mode=live&screen=home'),'live');
  const loader=fs.readFileSync(new URL('../js/runtime.mjs',import.meta.url),'utf8');
- assert.match(loader,/if\(mode==='live'\)await import\('\.\/real-wallet.mjs'\)/);
+ assert.match(loader,/if\(mode==='live'\)await import\('\.\/real-wallet.mjs(?:\?[^']+)?'\)/);
 });
 function load(search='?screen=home'){
  const apps={},seen={home:0,setup:0,page:null},nodes={};
  const INJ={state:{},decorateApps:()=>{},registerApp:(id,f)=>apps[id]=f,showHome:()=>seen.home++,showSetup:()=>seen.setup++,setupAPI:{axPage:p=>p,push:p=>seen.page=p,show:p=>seen.page=p}};
  const forbidden=()=>{throw Error('Preview accessed wallet storage or external hardware/network');};
  const source=fs.readFileSync(new URL('../js/preview.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace('export const DEMO_ADDRESS','const DEMO_ADDRESS');
- const sandbox={window:{INJ},document:{querySelector:s=>nodes[s]||=({})},localStorage:new Proxy({},{get:forbidden}),fetch:forbidden,Worker:forbidden,navigator:new Proxy({},{get:forbidden}),location:{search},URLSearchParams,activationCards,cableArtwork,receiveAddresses,addressQr};
+ const sandbox={window:{INJ},document:{querySelector:s=>nodes[s]||=({})},localStorage:new Proxy({},{get:forbidden}),fetch:forbidden,Worker:forbidden,navigator:new Proxy({},{get:forbidden}),location:{search},URLSearchParams,registerExperiencePay,activationCards,cableArtwork,receiveAddresses,addressQr};
  vm.runInNewContext(source,sandbox);return {INJ,apps,seen};
 }
 const mount=p=>{const nodes={};p.mount?.({querySelector:s=>nodes[s]||=({})});return nodes;};
 test('preview opens Home without reading an existing vault, using credentials, or making requests',()=>{
  const c=load();assert.equal(c.seen.home,1);assert(c.INJ.realWalletReady);
- for(const factory of Object.values(c.apps))assert.match(factory().body,/UI Preview/);
+ for(const factory of Object.values(c.apps))assert.doesNotMatch(factory().body.replace(/<[^>]+>/g,''),/mock|preview|sample data|demo only/i);
  c.INJ.routeAfterBoot();assert.equal(c.seen.home,2);
  c.INJ.showLock();const lock=mount(c.seen.page);lock['#preview-unlock'].onclick();assert.equal(c.seen.home,3);
  const activation=c.INJ.realSetupPage();assert(!activation.body.includes('disabled'));const buttons=mount(activation);buttons['#wallet-new'].onclick();assert.equal(c.seen.page.title,'Create Wallet');

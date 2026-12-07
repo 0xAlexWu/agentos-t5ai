@@ -22,6 +22,13 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory ui-v6
 
 **没有生成、发布或烧录新版设备固件。** 板载钱包/麦克风/Wi-Fi/BLE 尚待集成；完整 SDK 和工具链未恢复，本机可用空间不足。详细状态见 [`firmware/RELEASE_STATUS.md`](firmware/RELEASE_STATUS.md)。
 
+## 两个开发 Track
+
+- **体验固件 UI**：`http://localhost:8765/tracks/experience/?screen=home&app=pay&scale=1`。产品界面移除调试标签；Pay 支持 Visa / Mastercard、卡片充值与独立美元余额、终端触碰、PIN 确认、翻转与圆环动画、扣款回执。体验 PIN 为 `1234`，仅接受卡名和尾号，不接入银行或真实资金。卡片与余额在当前页面会话内保留，刷新重置。
+- **真实固件开发**：`http://localhost:8765/tracks/real/`。保留真实钱包加密与锁屏路径；未接入银行卡/NFC 支付，也不加载体验 Pay 的账本。
+
+这是运行时和源码职责的拆分，尚未生成两个新的 T5AI 二进制或烧录设备。锁屏图标统一为锁，标题改为 **INJ Pass is locked**。
+
 ## 浏览器 UI 预览与钱包模式
 
 浏览器默认使用 **UI Preview**，开机直接进入主屏。可查看收款 INJ/EVM 二维码切换、发送确认、配对、激活与示例锁屏，无需创建钱包或输入 PIN。示例数据不会读取已有钱包/PIN、请求授权或发送交易；测试收款地址请勿转账。右侧 Wallet Mode（`?mode=live`）进入真实钱包模式，继续保留加密钱包和锁屏校验。切换模式不会清除钱包。两种模式共用界面渲染、激活卡片文案和配对示意资源；原生固件仍需单独移植编译。

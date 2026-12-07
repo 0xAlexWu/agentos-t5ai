@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>INJ Pass OS · iOS-style UI Preview · T5AI 320×480</title>
+<title>INJ Pass OS · AgentOS</title>
 <link rel="icon" href="assets/logo.svg">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=pay3">
 </head>
 <body data-theme="light">
 <main class="stage">
@@ -38,7 +38,7 @@
     <div class="seg" id="segScale"><button data-scale="1">1×</button><button data-scale="1.5">1.5×</button><button data-scale="2" class="on">2×</button><button data-scale="fit">Fit</button></div>
 
     <h2>模式 Mode</h2>
-    <div class="runtime-modes"><a href="?mode=preview&screen=home&scale=1" data-mode="preview">UI Preview</a><a href="?mode=live&scale=1" data-mode="live">Wallet Mode</a></div>
+    <div class="runtime-modes"><a href="?mode=preview&screen=home&scale=1" data-mode="preview">体验固件</a><a href="?mode=live&scale=1" data-mode="live">真实固件</a></div>
     <h2>流程 Flow</h2>
     <div class="btns">
       <button id="bReplay">▶ 重播开机 Boot</button>
@@ -56,12 +56,12 @@
       <li>激活中的麦克风采样需你授权；浏览器不能关闭开发板无线电或进入真正冷模式。</li>
       <li><kbd>L</kbd> 切换白/深色</li>
     </ul>
-    <p class="note" id="runtimeNote">开发预览：激活可生成真实钱包和加密备份。Wi-Fi/BLE 需真机驱动；部分应用仍为演示。</p>
+    <p class="note" id="runtimeNote">开发轨道：选择体验固件或真实固件，分别查看交互体验与设备集成。</p>
   </aside>
 </main>
 <script src="js/icons.js"></script>
 <script src="js/home-sort.js"></script>
-<script src="js/app.js"></script>
-<script type="module" src="js/runtime.mjs"></script>
+<script src="js/app.js?v=pay3"></script>
+<script type="module" src="js/runtime.mjs?v=pay3"></script>
 </body>
 </html>

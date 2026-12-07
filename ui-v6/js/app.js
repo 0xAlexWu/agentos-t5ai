@@ -531,7 +531,7 @@ function setHomePage(next){
 }
 INJ.showHome=function(animate){
  if(!INJ.realWalletReady){INJ.pendingHome=true;showLayer('boot');layers.boot.innerHTML='<div class="b-word">Loading AgentOS…</div>';return;}
- homeSort.reset();INJ.clearTimers();sbSetup(false);showLayer('home');layers.app.innerHTML='';layers.app.classList.remove('on');layers.home.classList.remove('away');setStatus(false);appNav=null;INJ.homeShownAt=performance.now();
+ homeSort.reset();INJ.clearTimers();sbSetup(false);showLayer('home');appNav?.clear();layers.app.innerHTML='';layers.app.classList.remove('on');layers.home.classList.remove('away');setStatus(false);appNav=null;INJ.homeShownAt=performance.now();
  layers.home.innerHTML=`<div class="wall"><i></i><i></i><i></i></div><div class="home-viewport"><div id="homePages">${homePages().map(p=>`<div class="home-page" role="group" aria-label="Home page ${p+1}"><div class="grid">${GRID.slice(p*HOME_SLOTS,(p+1)*HOME_SLOTS).map(id=>appBtn(id,0)).join('')}</div></div>`).join('')}</div></div><nav class="home-pagination" aria-label="Home pages">${homePages().map(p=>`<button class="home-page-dot" data-page="${p}" aria-label="Home page ${p+1}"></button>`).join('')}</nav>`;
  layers.home.classList.remove('home-in');$$('.app',layers.home).forEach(a=>{a.style.opacity=1;a.style.transform='none'});setHomePage(homePage);
 };
@@ -940,7 +940,7 @@ function sendConfirm(to,amt){
      INJ.later(()=>{$('#cBody',p).innerHTML=`<div class="center" style="padding-top:14px"><div class="bigcheck" style="width:64px;height:64px"><svg viewBox="0 0 40 40" style="width:30px"><path d="M9 21l8 8 15-17"/></svg></div><div style="font-weight:600;margin-top:12px">Signed &amp; Sent</div><div style="font-size:12px;color:var(--fg2);margin-top:2px">Tx 8F2A…91C0 · confirmed in 1 block</div></div><div style="padding:22px 16px"><button class="btn" id="cDone">Done</button></div>`;$('#cDone',p).onclick=()=>INJ.closeApp()},1700)}}};
 }
 /* ================= misc / wiring ================= */
-function resetAll(){homeSort.reset();if(setupNav)setupNav.clear();layers.app.innerHTML='';layers.app.classList.remove('on');layers.home.innerHTML='';layers.home.classList.remove('away');layers.setup.innerHTML='';layers.setup.style.opacity='';$('#alerts').innerHTML='';screen.style.filter='';appNav=null;layers.boot.innerHTML=''}
+function resetAll(){homeSort.reset();appNav?.clear();if(setupNav)setupNav.clear();layers.app.innerHTML='';layers.app.classList.remove('on');layers.home.innerHTML='';layers.home.classList.remove('away');layers.setup.innerHTML='';layers.setup.style.opacity='';$('#alerts').innerHTML='';screen.style.filter='';appNav=null;layers.boot.innerHTML=''}
 INJ.goHome=function(){
   if(layers.boot.style.display==='block'||layers.setup.style.display==='block')return;
   if(appNav)INJ.closeApp();
