@@ -685,3 +685,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 
 .sb-right .sb-wifi{display:none;width:12px;height:11px;flex:none}
 .statusbar.wifi-connected .sb-wifi{display:block}
+
+.send-private-row{display:flex;align-items:center;gap:10px;padding:12px 0;margin:4px 0 0;border-bottom:1px solid var(--sep)}
+.send-private-row>img{display:block;object-fit:contain;flex:none}
+.send-private-row>span{flex:1;min-width:0;line-height:1.4}
+.send-private-row b{display:block;font-size:13px;font-weight:600;color:var(--fg)}
+.send-private-row small{display:block;font-size:11px;color:var(--fg2);margin-top:2px}
+.send-private-row .device-switch.on{background:#7047ff}
