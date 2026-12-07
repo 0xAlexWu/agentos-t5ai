@@ -69,13 +69,13 @@ Startup branding: dark is the default theme when no preference is saved; manual 
 
 ## Icon editing
 
-Send retains its envelope artwork and now carries an embossed orange outgoing arrow, paired with Receive's green incoming arrow. The native 88-pixel icon asset is regenerated from the same SVG source.
+Send retains its envelope artwork and now carries a flat orange outgoing arrow, paired with Receive's green incoming arrow. The native 88-pixel icon asset is regenerated from the same SVG source.
 
 In the browser, hold an icon for 450 ms to lift it, then drag onto another slot. Release to save the order. Hold near the left/right screen edge for 600 ms to change pages while dragging. Tap Done to leave edit mode. Short swipes still change pages without sorting; canceled drags restore their original order. Sorting uses the mouse or touch pointer and persists only the public icon order. Keyboard alternative: focus an icon, press Space to enter editing, arrows to move it, then Escape or Done to finish. Native LVGL already has its own long-press sorting handler; no new device binary has been flashed.
 
 ## Control Center and notifications
 
-Pull down from the top 32 logical pixels, or click/focus the status bar, to open the glass Control Center on Home or within an app. Swipe up from its header/bottom handle, press Escape, or use Close to dismiss. Its modal focus stays inside the panel and underlying icons cannot be activated while it is open. Activation, Boot and locked sessions do not expose the controls.
+Pull down from the top 32 logical pixels, or click/focus the status bar, to open the black Control Center on Home or within an app. Swipe up from its header/bottom handle, press Escape, or use Close to dismiss. Its modal focus stays inside the panel and underlying icons cannot be activated while it is open. Activation, Boot and locked sessions do not expose the controls.
 
 The 320 × 480 panel provides Cold Mode, Wi-Fi, Bluetooth, Lock Device, display brightness, and a scrollable notification list with Clear/empty state. UI Preview keeps transient sample radio states: Cold Mode turns the sample radios off and disables their tiles, then restores the previous sample states on exit. The Cold Mode app opens the same controls. Example state changes add clearly labeled demo notifications; no backend push subscription is claimed. In Wallet Mode, radio/Cold Mode tiles remain disabled until native drivers exist; Lock Device uses the existing real lifecycle gate. Brightness changes the simulated screen rendering only. No native panel or new flashed device binary is included in this browser update.
 
@@ -106,3 +106,9 @@ Product screens and native branding use **INJ Pass Pro** and **SafeOS**. Existin
 In the experience track, PIN setup is now an editable numeric keypad: choose four or six digits, enter the PIN, repeat it, then explicitly press Set PIN. Mismatches retry without saving. A shared Welcome to INJ Pass Pro page waits for Enter before Home. The selected PIN is retained privately in the current page session and used by both the lock screen and Pay. It survives in-app Boot/Lock navigation but resets on browser reload along with other presentation state; it is not a real-wallet PIN or secure keystore. Security → Set device PIN reopens enrollment; `/?mode=preview&screen=home&app=pin&scale=1` opens the chooser directly. Real mode keeps its six-digit PBKDF2 verifier and now also waits on Welcome after enrollment, with stale-session checks preserved.
 
 Secured Wi-Fi rows now open a password page with an on-screen QWERTY keyboard, Shift, digits, symbols, Space, Delete, visibility toggle and Join. WPA-style length validation accepts 8–63 characters or 64 hexadecimal digits. The experience connector only checks the input shape: no actual credential is checked, sent or persisted. Input is cleared on Join and when leaving the page. An open network such as YANH joins without a password. Use disposable text for presentation.
+
+## Flat icon system
+
+All 16 home icons retain their functional metaphors while using a single 60-unit optical grid, rounded 2.1-unit strokes, solid muted colors and rounded tiles. Send/Receive retain their outgoing/incoming arrows. Gradients, gloss, leather/paper/metal textures and cast shadows are removed from the home artwork; Settings/Address Book use the same flat renderer as the other icons. Small in-app icon badges now use solid fills. The grid size, labels, persisted order, paging and drag handlers remain unchanged.
+
+`firmware/tools/export_home_art.cjs` generates the same artwork as 88 × 88 native resources. Browser inspection covered all three pages and both themes; native LVGL regression checked rendering, zero idle redraws, long-press reordering and cross-page dragging.

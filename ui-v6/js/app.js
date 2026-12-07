@@ -166,12 +166,12 @@ const ICON_GEAR=`<g clip-path="url(#clip-sq)">
 
 const iconSVG=(id,hole)=>{
   const S=b=>`<svg viewBox="0 0 60 60" aria-hidden="true">${b}</svg>`;
+  if(INJ_ICONS[id])return S(INJ_TILE(INJ_ICONS[id]));
   if(id==='contacts')return S(ICON_BOOK+INJ_OVERLAY());
   if(id==='settings')return S(ICON_GEAR+INJ_OVERLAY());
-  if(INJ_ICONS[id])return S(INJ_TILE(INJ_ICONS[id]));
   return `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="${SQ}" fill="url(#g-${id})"/><path d="${SQ}" fill="url(#g-hi)"/><path d="${SQ}" fill="none" stroke="${id==='snow'?'rgba(255,255,255,.28)':'rgba(0,0,0,.10)'}" stroke-width=".8"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="--hole:${COL[id][1]}">${G[id]}</g></svg>`;
 };
-const mini=(g,c1,c2,k)=>`<span class="ico" style="background:linear-gradient(180deg,${c1},${c2})"><svg viewBox="10 10 40 40" style="width:19px;height:19px;stroke:#fff;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;--hole:${c2}">${G[g]}</svg></span>`;
+const mini=(g,c1,c2,k)=>`<span class="ico" style="background:${c2}"><svg viewBox="10 10 40 40" style="width:19px;height:19px;stroke:#fff;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;--hole:${c2}">${G[g]}</svg></span>`;
 const chev='<svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8"/></svg>';
 
 /* ================= helpers ================= */
