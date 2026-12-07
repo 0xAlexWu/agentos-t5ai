@@ -42,5 +42,5 @@ test('preview Receive switches QR and address together; Send ends without broadc
 
 test('PIN completion opens the product welcome page and waits for Enter before Home',()=>{
  const c=load();const before=c.seen.home;const options=mount(c.INJ.realSetupPage());options['#wallet-new'].onclick();
- mount(c.seen.page)['#axGo'].onclick();assert.equal(c.seen.page.title,'Set device PIN');const root=pinDom();c.seen.page.mount({querySelector:()=>root});root.lengths[0].onclick();root.type('2580');root.go.onclick();root.type('2580');root.go.onclick();assert.equal(c.seen.page.title,'Welcome to INJ Pass Pro');assert.equal(c.seen.home,before);mount(c.seen.page)['#welcome-enter'].onclick();assert.equal(c.seen.home,before+1);
+ mount(c.seen.page)['#axGo'].onclick();assert.equal(c.seen.page.title,'Set device PIN');const root=pinDom();c.seen.page.mount({querySelector:()=>root});root.lengths[0].onclick();root.type('2580');root.go.onclick();root.type('2580');root.go.onclick();assert.equal(c.seen.page.title,'INJ Pass Pro is Ready');assert.equal(c.seen.home,before);mount(c.seen.page)['#welcome-enter'].onclick();assert.equal(c.seen.home,before+1);
 });

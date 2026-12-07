@@ -68,8 +68,9 @@ body[data-theme=dark] .btns button{background:#23262d;color:#6bb0ff}
 
 /* ---------- boot ---------- */
 #boot{background:#000;display:flex;flex-direction:column;align-items:center;color:#fff;z-index:40}
-#boot .b-word{margin-top:162px;font-size:32px;font-weight:300;letter-spacing:1px;animation:fadeUp .9s .25s var(--ease) both}
-#boot .b-word b{font-weight:600}
+.b-word{font-size:32px;font-weight:300;letter-spacing:1px}
+.b-word b{font-weight:600}
+#boot .b-word{margin-top:162px;animation:fadeUp .9s .25s var(--ease) both}
 #boot .b-os{margin-top:8px;font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:#8d9097;animation:fadeUp .9s .4s var(--ease) both}
 #boot .b-start{position:absolute;left:0;right:0;top:342px;text-align:center;font-size:13px;color:#c9cbd1;letter-spacing:.3px}
 #boot .b-bar{position:absolute;left:80px;right:80px;top:372px;height:3px;border-radius:3px;background:#2a2c31;overflow:hidden}
@@ -660,3 +661,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .send-number-keyboard .wifi-keyboard-row{padding:0 15px}
 .send-number-keyboard .wifi-keyboard-row button{max-width:none;height:30px}
 .send-number-keyboard .wifi-keyboard-row .key-join{max-width:none;color:var(--tint)}
+
+.welcome-hero h1 .b-word{display:block;white-space:nowrap;line-height:1.3}
+.welcome-ready{display:block;font-size:22px;font-weight:400;letter-spacing:0;margin-top:12px}

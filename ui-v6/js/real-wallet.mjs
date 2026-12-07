@@ -1,4 +1,4 @@
-import {activationCards,cableArtwork,welcomePage} from './shared-ui.mjs?v=pro-onboarding2';
+import {activationCards,cableArtwork,welcomePage} from './shared-ui.mjs?v=ready-wordmark1';
 import {addressQr,receiveAddresses} from './receive-lib.mjs';
 import {PIN_KEY,ATTEMPTS_KEY,createPinRecord,checkDevicePin,devicePhase} from './device-lock.mjs';
 import {STORAGE_KEY} from './wallet-lib.mjs';
