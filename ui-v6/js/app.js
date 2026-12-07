@@ -52,7 +52,7 @@ const COL={ /* [top, bottom] iOS7-style vertical gradients */
  pay:['#4f5563','#12141a'], snow:['#26282f','#000'], scan:['#ff7a6e','#d62f2f'], nfc:['#bd86ff','#6a34da'], settings:['#d0d3da','#8a8e9b'], voice:['#ff3a45','#9b0b18'], multisig:['#d46a86','#6a1438']
 };
 const NAMES={assets:'Assets',snow:'Snowflake',send:'Send',receive:'Receive',history:'History',swap:'Swap',stake:'Stake',nft:'Collectibles',contacts:'Address Book',pair:'Pairing',security:'Security',network:'Network',about:'About',pay:'Pay',scan:'Scan',nfc:'NFC',settings:'Settings',voice:'Voice',multisig:'Multisig'};
-const GRID=['assets','send','receive','history','swap','stake','snow','contacts','multisig','security','network','pair','pay','scan','nfc','settings'];
+const GRID=['send','receive','history','swap','contacts','snow','assets','stake','multisig','security','network','pair','pay','scan','nfc','settings'];
 function injectDefs(){
   let s='<svg class="svg-defs" aria-hidden="true"><defs>';
   for(const k in COL)s+=`<linearGradient id="g-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${COL[k][0]}"/><stop offset="1" stop-color="${COL[k][1]}"/></linearGradient>`;

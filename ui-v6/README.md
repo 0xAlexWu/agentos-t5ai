@@ -126,3 +126,5 @@ Presentation review shortcut: `/?mode=preview&screen=home&app=welcome&scale=1` o
 The power glyph now sits inside the battery with contrasting colors in both themes. Create Wallet retains the plus artwork and removes its two-sentence slogan. In the experience track, tapping Send INJ's recipient or amount field opens an on-screen keyboard within the device: QWERTY with Shift/numbers/symbols and Next for the address, a decimal keypad with Delete and Done for the amount. Done dismisses it; Review receives the edited values. This does not alter real-mode signing or submission.
 
 The ready screen contains only the boot-style INJ Pass Pro wordmark, “is Ready”, and Enter. Its wordmark shares the boot typography rules; the icon and supporting slogan are removed.
+
+Default home page 1 is Send / Receive, History / Swap, Address Book / Snowflake. Assets and Stake lead page 2. Existing custom icon orders continue to take precedence.
