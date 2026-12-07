@@ -272,22 +272,8 @@ const BOOT_KEYS=[[0,0],[.1,.07],[.3,.30],[.42,.37],[.62,.66],[.78,.80],[.9,.93],
 const BOOT_STEPS=[[0,'Loading local interface…'],[.18,'Loading artwork…'],[.38,'Preparing screens…'],[.58,'Loading wallet module…'],[.78,'Preparing activation…'],[.93,'Almost ready…']];
 function curve(t){for(let i=1;i<BOOT_KEYS.length;i++){const a=BOOT_KEYS[i-1],b=BOOT_KEYS[i];if(t<=b[0]){const k=(t-a[0])/(b[0]-a[0]||1);const e=k*k*(3-2*k)*.35+k*.65;return a[1]+(b[1]-a[1])*e}}return 1}
 function showLayer(name){for(const k in layers){layers[k].style.display=k===name?(k==='boot'?'flex':'block'):'none'}layers.home.style.display=(name==='home'||name==='app')?'block':'none';layers.app.style.display=name==='app'?'block':'none'}
-const BOOT_LOGS=[
- 'SafeOS / INJ Pass Pro',
- 'Starting local interface…',
- '[  OK  ] Display surface initialized',
- '[  OK  ] Touch input handlers loaded',
- '[  OK  ] System fonts loaded',
- '[  OK  ] Icon artwork loaded',
- '[  OK  ] Appearance preferences loaded',
- '[  OK  ] Home layout prepared',
- '[  OK  ] Navigation services loaded',
- '[  OK  ] Settings interface prepared',
- '[  OK  ] Wallet interface loaded',
- '[  OK  ] Activation screens prepared',
- '[  OK  ] Lock screen prepared',
- 'Starting graphical interface…'
-];
+const BOOT_LOGS=["SafeOS / INJ Pass Pro", "Starting local interface…", "Display surface initialized", "Frame layout prepared", "Portrait viewport configured", "Color palette loaded", "Screen compositor ready", "Scene layers prepared", "Text renderer loaded", "System fonts loaded", "Monospace font loaded", "Glyph cache prepared", "Touch handlers loaded", "Pointer events registered", "Gesture handlers loaded", "Swipe navigation ready", "Long-press sorting ready", "Page transitions prepared", "Animation scheduler ready", "Appearance preferences loaded", "Dark appearance prepared", "Light appearance prepared", "Wallpaper resources loaded", "Icon artwork loaded", "Icon grid prepared", "Home pagination ready", "Status bar prepared", "Clock display ready", "Battery indicator ready", "Control Center prepared", "Brightness controls loaded", "Notification view prepared", "Settings interface loaded", "Language selection loaded", "Network list prepared", "Password keyboard loaded", "Bluetooth interface loaded", "Snowflake interface loaded", "Activation flow loaded", "Create Wallet view loaded", "Pairing interface loaded", "PIN length selector ready", "PIN keyboard loaded", "PIN confirmation ready", "Lock screen prepared", "Ready screen prepared", "Wallet overview loaded", "Receive view loaded", "Address switcher ready", "QR renderer loaded", "Transfer form loaded", "Address keyboard loaded", "Amount keypad loaded", "Transfer review prepared", "History interface loaded", "Address Book loaded", "Payment card view loaded", "Payment keypad prepared", "Security view loaded", "Navigation routes prepared", "Interface services ready", "Starting graphical interface…"];
+
 INJ.boot=function(opt={}){
   INJ.clearTimers();resetAll();
   const b=layers.boot;b.classList.remove('out');
@@ -303,9 +289,16 @@ INJ.boot=function(opt={}){
     INJ.raf=requestAnimationFrame(loop);
   };
   if(opt.freeze!=null){startBrand();return}
-  b.innerHTML='<pre class="b-verbose" aria-label="SafeOS startup log"></pre>';
-  const log=$('.b-verbose',b);log.textContent=BOOT_LOGS[0];
-  BOOT_LOGS.slice(1).forEach((line,i)=>INJ.later(()=>{log.textContent+='\n'+line;},(i+1)*260));
+  b.innerHTML='<div class="b-verbose" role="log" aria-live="off" aria-label="SafeOS startup log"></div>';
+  const log=$('.b-verbose',b);
+  const appendLog=(line,index)=>{
+    const row=document.createElement('div');row.className='boot-log-row';
+    const time=document.createElement('span');time.className='boot-log-time';time.textContent=(index*.062).toFixed(3);row.append(time);
+    if(index>1&&index<BOOT_LOGS.length-1){const badge=document.createElement('span');badge.className='boot-log-ok';badge.textContent='OK';row.append(badge);}
+    const text=document.createElement('span');text.textContent=line;row.append(text);log.append(row);log.scrollTop=log.scrollHeight;
+  };
+  appendLog(BOOT_LOGS[0],0);
+  BOOT_LOGS.slice(1).forEach((line,i)=>INJ.later(()=>appendLog(line,i+1),(i+1)*62));
   INJ.later(startBrand,4000);
 };
 
