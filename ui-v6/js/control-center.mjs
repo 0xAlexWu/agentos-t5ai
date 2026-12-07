@@ -5,6 +5,7 @@ export function mountControlCenter(){
  const INJ=window.INJ,screen=document.querySelector('#screen'),status=document.querySelector('#statusbar');
  const panel=document.createElement('section');panel.id='controlCenter';panel.className='control-center';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','cc-title');screen.append(panel);
  let state=createControlState(!!INJ.preview),gesture=null,previousFocus=null,inertBefore=[],ignoreClickUntil=0;
+ const device=INJ.preview?INJ.experienceDevice:null;
  const k=()=>screen.getBoundingClientRect().width/320;
  const canOpen=()=>document.querySelector('#home').style.display==='block';
  function close(){if(panel.hidden)return;panel.hidden=true;status.setAttribute('aria-expanded','false');for(const [node,inert]of inertBefore)node.inert=inert;inertBefore=[];if(previousFocus?.isConnected)previousFocus.focus();}
@@ -16,8 +17,8 @@ export function mountControlCenter(){
   for(const notice of state.notifications){const card=document.createElement('article');card.className='cc-notice';const title=document.createElement('h3'),message=document.createElement('p');title.textContent=notice.title;message.textContent=notice.message;card.append(title,message);notices.append(card);}
   if(!state.notifications.length){const empty=document.createElement('p');empty.className='cc-empty';empty.textContent='No notifications';notices.append(empty);}
   panel.querySelector('#cc-close').onclick=close;panel.querySelector('.cc-handle').onclick=close;
-  panel.querySelector('#cc-clear').onclick=()=>{state=controlTransition(state,'clear');render();panel.querySelector('#cc-close').focus();};
-  panel.querySelectorAll('[data-control]').forEach(b=>b.onclick=()=>{if(b.dataset.control==='lock'){close();INJ.showLock();return;}state=controlTransition(state,b.dataset.control);INJ.previewControlState=state;render();});
+  panel.querySelector('#cc-clear').onclick=()=>{if(device)device.clearNotifications();else state=controlTransition(state,'clear');render();panel.querySelector('#cc-close').focus();};
+  panel.querySelectorAll('[data-control]').forEach(b=>b.onclick=()=>{if(b.dataset.control==='lock'){close();INJ.showLock();return;}if(device){const id=b.dataset.control;if(id==='cold')state.cold?device.exitCold():device.beginCold();if(id==='wifi')device.setWifi(!state.wifi);if(id==='bluetooth')device.setBluetooth(!state.bluetooth);}else state=controlTransition(state,b.dataset.control);INJ.previewControlState=state;render();});
   panel.querySelector('#cc-brightness').oninput=e=>{const brightness=Number(e.target.value)/100;screen.dataset.previewBrightness=brightness;screen.style.filter=`brightness(${brightness})`;panel.querySelector('#cc-brightness-value').textContent=e.target.value+'%';};
   if(focused)panel.querySelector(`[data-control="${focused}"]`)?.focus();
  }
@@ -30,6 +31,7 @@ export function mountControlCenter(){
  screen.addEventListener('pointerup',()=>{gesture=null;},true);screen.addEventListener('pointercancel',()=>{gesture=null;},true);
  screen.addEventListener('keydown',e=>{if(panel.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();}if(e.key==='Tab'){const nodes=[...panel.querySelectorAll('button:not(:disabled),input')];const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}},true);
  for(const method of ['boot','showSetup','showHome','showLock']){const original=INJ[method];INJ[method]=function(...args){close();return original.apply(this,args);};}
- INJ.previewControlState=state;
+ if(device)device.subscribe(next=>{state=next;INJ.previewControlState=next;status.classList.toggle('no-bt',!next.bluetooth);if(!panel.hidden)render();});
+ else INJ.previewControlState=state;
  return {open,close};
 }

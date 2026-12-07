@@ -87,3 +87,14 @@ Activation appearance: Create Wallet / Connect INJ Pass cards and setup action b
 - **Real firmware development**: `/tracks/real/` (`?mode=live`) retains real wallet creation, encryption and activation/lock gates. It never imports the experience Pay adapter. Real bank card issuance, funding, EMV certification, processor integration and device NFC payment are not implemented.
 
 These track entry points select browser runtimes. They are not two new T5AI binary artifacts; native C integration and device compilation remain separate work. Do not present the experience ledger as a payment processor.
+
+## Presentation Wi-Fi, Snowflake and online activation
+
+The experience track now uses one in-memory device controller shared by Settings, Network, Snowflake, activation and Control Center. The real track does not import it.
+
+- Settings → Wi-Fi shows `Kjevent03`, `Kjevent05`, `Kojin_Event01` and open network `YANH`, with lock/signal icons, connecting state, selected checkmark, network details and Forget This Network. Joining takes 850 ms and needs no real credentials. Settings reflects the selected SSID immediately.
+- Snowflake restores the full offline sequence: disable Wi-Fi/Bluetooth/external radios/camera → collect entropy animation → generate keys animation → offline-wallet completion card with phrase-count/fingerprint display. The sequence lasts about 3.75 seconds. Exit requires confirmation, cancels any unfinished work, and restores the previous radio/SSID state. Control Center reflects the same session and cannot enable radios while Cold Mode is on. These are presentation states, not radio isolation or real key generation.
+- Activation: Language → Connect to Wi-Fi → online activation animation → Create Wallet / Connect INJ Pass → device PIN presentation → Home. Continue is disabled without a connection. Losing the connection cancels activation; no completion is reported from a stale timer.
+- Direct presentation links: `/?mode=preview&screen=home&app=network&scale=1`, `app=settings`, `app=snow`, and `/?mode=preview&screen=setup&scale=1`. All session state resets on reload.
+
+No network scan, password collection, bank connection, real entropy collection, recovery phrase generation or native radio call is performed in this track. Existing real-wallet data and native T5AI firmware are untouched.

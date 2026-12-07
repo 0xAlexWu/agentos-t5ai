@@ -1,4 +1,5 @@
 import {registerExperiencePay} from '../js/experience-pay.mjs';
+import {registerExperienceDevice} from '../js/experience-device.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -17,7 +18,7 @@ function load(search='?screen=home'){
  const INJ={state:{},decorateApps:()=>{},registerApp:(id,f)=>apps[id]=f,showHome:()=>seen.home++,showSetup:()=>seen.setup++,setupAPI:{axPage:p=>p,push:p=>seen.page=p,show:p=>seen.page=p}};
  const forbidden=()=>{throw Error('Preview accessed wallet storage or external hardware/network');};
  const source=fs.readFileSync(new URL('../js/preview.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace('export const DEMO_ADDRESS','const DEMO_ADDRESS');
- const sandbox={window:{INJ},document:{querySelector:s=>nodes[s]||=({})},localStorage:new Proxy({},{get:forbidden}),fetch:forbidden,Worker:forbidden,navigator:new Proxy({},{get:forbidden}),location:{search},URLSearchParams,registerExperiencePay,activationCards,cableArtwork,receiveAddresses,addressQr};
+ const sandbox={window:{INJ},document:{querySelector:s=>nodes[s]||=({})},localStorage:new Proxy({},{get:forbidden}),fetch:forbidden,Worker:forbidden,navigator:new Proxy({},{get:forbidden}),location:{search},URLSearchParams,registerExperienceDevice,registerExperiencePay,activationCards,cableArtwork,receiveAddresses,addressQr};
  vm.runInNewContext(source,sandbox);return {INJ,apps,seen};
 }
 const mount=p=>{const nodes={};p.mount?.({querySelector:s=>nodes[s]||=({})});return nodes;};
